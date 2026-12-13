@@ -23,7 +23,7 @@ waitwhy-engine/
 ## 1. Setup (fresh container, 1 to 2 min)
 
 ```
-git clone https://github.com/tejasjorapur-sudo/waitwhy-engine.git ~/waitwhy-engine
+git clone --depth 1 https://github.com/tejasjorapur-sudo/waitwhy-engine.git ~/waitwhy-engine
 cd ~/waitwhy-engine
 bash setup.sh                                     # must end with "GL ok: llvmpipe ..." and "ready"
 source /tmp/ttsvenv/bin/activate
@@ -123,7 +123,7 @@ Look at the sheet before the full render. Common faults and fixes:
 - characters cut off: vertical video is narrow; horizontal half-width is about distance x tan(fov/2) x 0.56.
 - character facing the wrong way: set `face_to` to a point in front of them.
 
-## 5. Outputs (in the video folder, not in git)
+## 5. Outputs (in the video folder, not in git; only the captioned copy goes to media/, step 7)
 
 | file | use |
 |---|---|
@@ -152,10 +152,30 @@ git push origin main
 If the push is refused because the remote moved, run `git pull --rebase origin main` and push again.
 Engine fixes made during a run (library.py, director.py, ...) go in their own commit with a one-line reason.
 
-## 7. Publishing (Buffer)
+## 7. Upload the video to Buffer (every run, no posting)
+
+Buffer can't receive a file from this environment directly (the PUT to uploads.buffer.com is blocked),
+so the captioned MP4 goes into the repo and Buffer fetches it from GitHub's raw link.
+```
+cp videos/NNN-slug/video.mp4 media/NNN-slug.mp4          # full quality, captioned, ~40 MB (GitHub limit 100 MB)
+git add media/NNN-slug.mp4
+git commit -m "Media NNN: <topic>"
+git push origin main
+```
+Then call Buffer `upload_asset` with
+- organizationId `6b1d9655eea4e7ad8345938f`
+- url `https://raw.githubusercontent.com/tejasjorapur-sudo/waitwhy-engine/main/media/NNN-slug.mp4`
+- name `NNN-slug.mp4`
+
+It answers with the asset id and a status. `ready` means it can be attached to posts; `processing` means
+call `list_assets` with that id until it is `ready` (or `failed`: then upload again once).
+Tested Dec 12 with video 002: 41.6 MB, 1080x1920, 64.5 s, status ready at once.
+
+Keep the repo small: clone with `git clone --depth 1` (each video adds ~40 MB of history). Once a video is
+posted, its media file may be deleted with `git rm` in a later run.
+
+## 8. Publishing (Buffer)
 
 - Buffer organization "My organization", id 6b1d9655eea4e7ad8345938f; channels YouTube, TikTok, Instagram.
-- `upload_asset` with `file {name, size}` returns a PUT URL on uploads.buffer.com. In the Dec 12 test this
-  environment's network blocked that host (proxy 403), so a local file could not be sent. Re-test each run;
-  if still blocked, the video needs a public https URL that Buffer can fetch instead.
+- Attach the asset by id: `assets: [{ video: { id } }]`.
 - Never publish without Tejas's yes for that post. Prepare drafts only (`saveToDraft`), then ask.
