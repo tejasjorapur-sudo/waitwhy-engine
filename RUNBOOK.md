@@ -57,17 +57,20 @@ The adaptive layer is `adapt/` (code) + `analytics/` (data, committed). Nothing 
 1. Run 3 web searches for this week's hooks: what is trending on YouTube Shorts / TikTok now, the news
    or anniversaries this week, and the season (holidays, sports events, weather).
 2. Write 4 to 6 candidates to `/tmp/candidates.json` (format in `adapt/picker.py`): title, idea_type
-   (`everyday-object`, `underdog-trick`, or `world-rule` for the "In a world where..." format), format
-   (`explainer` or `world`), trend 0 to 1 with a one-line trend_note naming what you found, and the hook.
-   Every candidate must be a true story (explainer) or an original premise (world), never a copy.
+   (`everyday-object` or `underdog-trick`), search_phrase (2 to 5 words a viewer would type to find it),
+   trend 0 to 1 with a one-line trend_note naming what you found, and the hook.
+   Every candidate must be a true story, never a copy. A candidate with no believable search phrase
+   loses points: people can't find what they can't search for.
 3. `python -m adapt.picker /tmp/candidates.json` drops repeats of done videos, scores the rest, logs the
    pick in `analytics/picks.jsonl` and prints a "## Why this topic" block. Paste that block into the
    video's script.md. Use the top pick unless its facts don't hold up, then take the runner-up.
 
 ## 2. Pick a story
 
-Format: `explainer` by default. Use `world` (the blocky "In a world where..." format, FORMULA.md) only for a
-channel that analytics/decisions.md says Tejas picked it for; example spec videos/003-lie-shrink.
+Format: explainer on all 3 channels (Tejas, Dec 13). The blocky "world" format was tested and dropped;
+don't use it.
+
+Before writing, read `persona.md`: the narrator's voice and opinions. Write as him.
 
 - Our one format: the hidden story behind something you use every day, or a real underdog who beat the
   experts with one hidden trick. No famous, overdone stories. A true, surprising event with a hidden-physics or hidden-logic reason. Check facts on at
@@ -75,6 +78,11 @@ channel that analytics/decisions.md says Tejas picked it for; example spec video
 - Use the structure in FORMULA.md: hook with a number, setup, doubt, escalate (3 to 5 beats), turn,
   "You see," reveal, button.
 - Copy the structure and style of the genre only. Never reuse anyone's script, footage, characters or audio.
+- **Search phrase:** say it out loud in the first two sentences (FORMULA.md, Packaging). Put
+  `Search phrase: ...` at the top of script.md.
+- **One human beat:** exactly one line in the persona's voice that only a person would say: a quick joke, an
+  opinion or a self-aware aside (persona.md has examples). Usually in the escalate or button beat. Mark it
+  `human beat` in script.md. No generic filler (list in FORMULA.md, Human fingerprint).
 - **Shot 0 is the cold open:** show the payoff image (the craziest visual moment, readable with the sound off)
   for the first 1.5 to 2.5 s while the hook line plays, then cut back to the start of the story.
 - No padding: every line must move the story. **Length: 240 to 260 words.** At the default voice speed (Kokoro speed 1.33, about 3.85 words a second)
@@ -104,8 +112,8 @@ Module-level names the director reads:
 |---|---|
 | `TMP` | scratch folder, e.g. `"/tmp/v003"` |
 | `VOICE` | `dict(voice="am_michael", speed=1.33, gap=0.08)` |
-| `LOOKS` | world format: `Look(..., style="blocky")` for every role (see videos/003-lie-shrink). `{role: archetype}`; archetypes in `library.CAST` (merchant, captain, cook, sailor_red/blue/brown/gold, worker, worker2, local_white/gold/teal, traveler, woman_red/blue/green, scientist, scientist_w, officer, kid, kid2, boss, farmer, runner) or your own `Look(...)` |
-| `SET_BUILDERS` | `{name: fn(mesh)}`; use `library.SETS`: harbor_cold, harbor_hot, hold, sea, street, room, field, studio; for the world format `library.block_town` (plaza at origin, road z=12, houses at |x|=15) plus `block_house`, `block_car`, `block_tree` |
+| `LOOKS` | `{role: archetype}`; archetypes in `library.CAST` (merchant, captain, cook, sailor_red/blue/brown/gold, worker, worker2, local_white/gold/teal, traveler, woman_red/blue/green, scientist, scientist_w, officer, kid, kid2, boss, farmer, runner) or your own `Look(...)` |
+| `SET_BUILDERS` | `{name: fn(mesh)}`; use `library.SETS`: harbor_cold, harbor_hot, hold, sea, street, room, field, studio |
 | `SHADOW` | `{name: (cx, cy, cz, half)}`; copy from `library.SHADOWS` |
 | `signs(key)` | optional, returns a PIL image for number boards/labels (numbers only, no sentences) |
 | `build_shots()` | returns `(shots, end)` |
@@ -215,10 +223,15 @@ posted, its media file may be deleted with `git rm` in a later run.
 ## 8. Publishing (Buffer)
 
 - Buffer organization "My organization", id 6b1d9655eea4e7ad8345938f; channels YouTube, TikTok, Instagram.
-- Attach the asset by id: `assets: [{ video: { id } }]`.
+- Attach the asset by id with the cover frame: `assets: [{ video: { id, metadata: { thumbnailOffset: <ms> } } }]`.
+  thumbnailOffset = the ms where the payoff image in shot 0 looks best (subject big, no half-drawn caption).
+  Check it with `--stills <seconds>` before upload if unsure.
 - Never publish without Tejas's yes for that post. Prepare drafts only (`saveToDraft`), then ask.
 - After the drafts exist, record them so their views get tracked:
-  `python -m adapt.analytics register NNN-slug youtube <postId> tiktok <postId> instagram <postId> --idea-type <type> --format <explainer|world>`
+  `python -m adapt.analytics register NNN-slug youtube <postId> tiktok <postId> instagram <postId> --idea-type <type> --format explainer`
   then commit and push `analytics/` (git add analytics && git commit -m "track NNN" && git push).
-- Titles: a few words that state the paradox, one emoji, plus 1 to 2 hashtags in the YouTube title
-  (for example `#history #shorts`). Same text on TikTok and Instagram, with the one-line lesson and a question.
+- Title (YouTube `metadata.youtube.title`, TikTok `metadata.tiktok.title`): the search phrase + curiosity, one
+  emoji, plus 1 to 2 hashtags on YouTube (for example `#history #shorts`). Under 70 characters.
+- Post text (the description on YouTube, the caption on TikTok and Instagram): 2 to 3 plain sentences that use the
+  search phrase and 2 or 3 related keywords, then a question. No filler, no hashtag walls.
+- Keep the channel on one theme (MONETIZE.md): every video is the explainer format, nothing off-topic.

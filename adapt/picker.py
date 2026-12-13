@@ -4,7 +4,7 @@
 
 candidates.json is a list written by the session after its trend searches (RUNBOOK step 1d):
   [{"title": "Why pencils are yellow", "idea_type": "everyday-object", "format": "explainer",
-    "trend": 0.6, "trend_note": "back-to-school searches up; #history trending on Shorts",
+    "search_phrase": "why are pencils yellow", "trend": 0.6, "trend_note": "back-to-school searches up; #history trending on Shorts",
     "hook": "The most popular pencil in America is yellow because of a Chinese emperor."}, ...]
 trend: 0 to 1, how strongly this week's searches/news support it (0 if none).
 
@@ -12,6 +12,7 @@ Score = 3.0 if the idea type follows a recent hit (streak rule)
       + 2.0 x trend
       + 1.5 because the story is new
       + 0.5 if the idea type is one of the channel's formats (IDEA_TYPES)
+      - 1.0 if the candidate has no search_phrase (packaging matters most; FORMULA.md)
       - 2.5 if the idea type has gone 25+ videos without a hit (switch rule)
 Candidates whose title words mostly (60%+) appear in a done video's script.md are dropped as repeats.
 """
@@ -19,10 +20,10 @@ import glob, json, os, re, sys, datetime as dt
 from adapt import analytics as AN
 
 ROOT = AN.ROOT
+# Explainer on all 3 channels (Tejas, Dec 13). "world-rule" (blocky "In a world where") was tested and dropped.
 IDEA_TYPES = {
     "everyday-object": "the hidden story behind something you use every day",
     "underdog-trick": "a real underdog who beat the experts with one hidden trick",
-    "world-rule": "In a world where one strange rule is true, and it goes horribly wrong",
 }
 PICKS = os.path.join(AN.AD, "picks.jsonl")
 DECISIONS = os.path.join(AN.AD, "decisions.md")
@@ -78,6 +79,11 @@ def pick(cands):
         s += 1.5; why.append("new story (not done before)")
         if t in IDEA_TYPES:
             s += 0.5
+        sp = (c.get("search_phrase") or "").strip()
+        if sp:
+            why.append(f"search phrase: {sp}")
+        else:
+            s -= 1.0; why.append("penalty: no search phrase")
         if since.get(t, 0) >= 25:
             s -= 2.5; why.append(f"penalty: {since[t]} videos of this idea type without a hit")
         scored.append((round(s, 2), c, why))

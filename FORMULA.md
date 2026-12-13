@@ -14,24 +14,24 @@ speedy_devv, scroll.engineer, Minute Zero). Structure and style only: never thei
 - Length: as long as the story needs, no padding. We stay just over 60 s only because TikTok Creator
   Rewards needs videos over 1 minute; cut any line that drags.
 - Posting time, day and frequency made no measurable difference in that study, and breaks were not punished.
-  Hashtags in the title were about 5% better than the channel's normal, so add 1 to 2 to the YouTube title.
+  The 7-day-monetization creator says the same: each video is judged on its own, so one weak video, a
+  posting gap, hashtags, "algorithm hacks" and gear barely matter. Keep 1 to 2 hashtags (they cost nothing).
 - Hits come in streaks: after a short does 5x the channel's normal, the next five were about twice as
   likely to hit. Make the next 5 videos the same kind of idea as a hit (rule in RUNBOOK step 1c).
 - Judge an idea type after 20 to 30 videos, not 10. No hit by then (3x the median): change the idea type.
 - Make it ours: our own characters, ideas and voice. Mass-produced look-alike output risks demonetization.
 
-## Second format on trial: "In a world where..." (blocky, Dec 13)
-- Test video: videos/003-lie-shrink (36 s). Tejas picks one format per channel after seeing both; until
-  analytics/decisions.md records that pick, the daily run stays on the explainer format.
-- Script: one strange rule in the first sentence ("In a world where every lie makes you one inch shorter"),
-  one person the rule affects differently, 3 to 4 escalating "how the world adapted" gags, a turn that
-  threatens that person, the rule finally lands on them, a callback button. 30 to 60 s; length = story.
-- Picture: original block-built avatars (rig style "blocky": box head, box torso, one-piece box limbs,
-  3/4 view), bright toy-brick sets (library.block_town, block_house, block_car, block_tree), LIGHTS["toy"]
-  (saturated) or LIGHTS["toy_studio"]. Scale gags by actor size (act(..., size=)).
-- Never: a real game's name, logo, UI, sounds, avatars or maps. Titles never say "Roblox": the video is not
-  that game, so the name would be misleading metadata on YouTube and a trademark problem. Use
-  "In a world where ..." plus #animation or #shorts.
+## Dropped: "In a world where..." (blocky, Dec 13)
+- Tejas watched the test (videos/003-lie-shrink) and dropped it: "doesn't look right". Explainer on all
+  3 channels. The blocky rig style and block sets stay in the engine but are not used.
+
+## Human fingerprint (Dec 13; from a creator who says their channel was monetized in 7 days, Tejas pasted the transcript; that creator's claims)
+- That creator says purely AI-sounding scripts are what get rejected or ignored. Every script is told by
+  one consistent narrator persona, loaded from persona.md (how he talks, his opinions, words he never says).
+- Every script has exactly one genuine human beat: a quick joke, an opinion or an aside, ideally a
+  self-aware one ("which, honestly, is the most Boston thing I have ever heard"). One, not five.
+- No generic filler: no "Let's dive in", "In today's video", "Have you ever wondered", "It's important to
+  note", "In conclusion", "Fascinating, right?". Every line is a fact, a picture or the human beat.
 
 ## Length and voice
 - 61 to 75 s (counts as a Short, qualifies for TikTok's 1-minute payouts). Reference shorts: 31-78 s, median ~60 s.
@@ -68,11 +68,17 @@ Plain spoken English, contractions, sentences around 13 words. Every fact checke
 ## Audio
 - -14 LUFS, music bed 5 to 10 dB under the voice, short SFX on every hit (pop, honk, zap, ding).
 
-## Packaging
-- Title: a few words plus one emoji (zackdfilms style). Hook-style titles in Shorts: median 11 words,
-  "This/That ..." openings are more common in Shorts than long-form.
-- Instagram caption: one-sentence lesson, a question to drive comments, one closing line.
-- Hashtags: 1 to 2 in the YouTube title (about +5% in the 3,098-Shorts study); 0 to 3 elsewhere.
+## Packaging (matters most: title, cover frame and description together, per the 7-day creator)
+- Search phrase: before writing, pick the 2 to 5 words a viewer would actually type to find this story
+  ("why ice was shipped to india", "why pencils are yellow"). Write it in script.md as `Search phrase:`.
+- Title = the search phrase + curiosity, then one emoji and 1 to 2 hashtags on YouTube. Example:
+  "Why Boston shipped ice to India (it worked) 🧊 #history #shorts". Under 70 characters. Never clickbait
+  the video doesn't pay off.
+- Say the search phrase out loud in the first two sentences of the voiceover, and show it in the captions.
+- Cover frame: the payoff image from shot 0, with the subject big and centred, no caption mid-word. Pick the
+  timestamp in ms where it looks best and set it as the Buffer video asset's `metadata.thumbnailOffset`.
+- Description (the post text on all 3): 2 to 3 plain sentences that use the search phrase and 2 or 3 related
+  keywords naturally, then a question to drive comments. Hashtags: 1 to 2 on YouTube, 0 to 3 elsewhere.
 
 ## Topics that fit
 - True, surprising events with a mechanism (weird history, "how it works", "what if").
@@ -85,6 +91,8 @@ Plain spoken English, contractions, sentences around 13 words. Every fact checke
 
 ## Sources
 - 3,098-Shorts study: a YouTube video whose transcript Tejas pasted on Dec 13 (creator's own numbers, unverified)
+- "Monetized in 7 days" creator: a second transcript Tejas pasted on Dec 13 (that creator's claims, unverified);
+  source of the human fingerprint, packaging and MONETIZE.md rules
 - https://postiz.com/blog/claude-animation-faceless-videos
 - https://github.com/mromidev/claude-animated-shorts (references/STYLE_BIBLE.md, MIT)
 - https://www.overseeros.com/blog/youtube-shorts-hooks-study
