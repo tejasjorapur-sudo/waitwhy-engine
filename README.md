@@ -10,6 +10,7 @@ Code-rendered animated shorts, 1080x1920 @ 30 fps. No AI image or video generati
 - persona.md: the narrator voice and comedy patterns every script uses
 - MONETIZE.md: what YouTube reviewers check, and the pre-apply checklist
 - MONEY.md: every way channels like this earn, in order, with platform-rule risks
+- DETAIL_GAP.md: what the Rick's Clips style has that our renders lack, and the plan to close it
 
     ./setup.sh
     /tmp/ttsvenv/bin/python -m engine3d.director videos/002-ice-to-india --sheet   # quick check, ~40 s
