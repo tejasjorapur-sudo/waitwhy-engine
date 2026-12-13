@@ -1,0 +1,20 @@
+# Narration for video 002. "say" is the caption text; "tts" is what the voice reads.
+SENTENCES = [
+ dict(beat="HOOK", say="In 1833, a Boston merchant loads 180 tons of frozen pond ice onto a ship headed for India.",
+      tts="In eighteen thirty-three, a Boston merchant loads one hundred and eighty tons of frozen pond ice onto a ship headed for India.", hi=["180", "india."]),
+ dict(beat="SETUP", say="The crew bets their wages it melts within a week, and he bets his whole business it won't.", hi=["melts,", "won't."]),
+ dict(beat="DOUBT", say="The captain laughs, \"Sixteen thousand miles to deliver a boat full of warm puddles to India!\"", hi=["puddles"]),
+ dict(beat="DOUBT", say="The merchant just smiles, and packs every single block in sawdust he bought cheap from the lumber mill.", hi=["sawdust"]),
+ dict(beat="ESCALATE", say="Weeks later they cross the equator, and the deck gets so hot you could fry an egg on it.", hi=["equator,", "egg"]),
+ dict(beat="ESCALATE", say="The cook bets 7 days, the first mate bets 13, and nobody bets on the ice.",
+      tts="The cook bets seven days, the first mate bets thirteen, and nobody bets on the ice.", hi=["7", "13,"]),
+ dict(beat="ESCALATE", say="The first mate drops a fishing line into the hatch and waits for the fish to swim up.", hi=["fish."]),
+ dict(beat="ESCALATE", say="One night the cook sneaks down with a lantern to check, and his breath turns to fog.", hi=["fog."]),
+ dict(beat="ESCALATE", say="He climbs back up very quietly, and says nothing to anyone.", hi=["quietly,"]),
+ dict(beat="TURN", say="After four months and sixteen thousand miles, they finally dock in Calcutta's blazing heat.", hi=["calcutta's"]),
+ dict(beat="TURN", say="The whole crew crowds around the hatch as the merchant pries it open.", hi=["open."]),
+ dict(beat="REVEAL", say="Inside sit one hundred tons of ice, still square, still clear, still frozen solid.", hi=["hundred", "solid."]),
+ dict(beat="REVEAL", say="You see, sawdust is mostly tiny pockets of trapped air, and trapped air barely carries any heat at all.", hi=["air,", "heat"]),
+ dict(beat="REVEAL", say="So the heat crawls through the sawdust slower than the ship crosses the ocean.", hi=["slower"]),
+ dict(beat="BUTTON", say="That evening, the same sailors who laughed line up in the street to buy his ice for their drinks.", hi=["ice"]),
+]

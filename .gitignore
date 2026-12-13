@@ -1,0 +1,11 @@
+# renders and large outputs stay out of git
+*.mp4
+*.mov
+*.wav
+*.png
+!assets/**
+timeline.json
+render_info.json
+__pycache__/
+*.pyc
+renders/
