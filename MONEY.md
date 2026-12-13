@@ -26,7 +26,7 @@ Estimates are creators' own claims unless a YouTube or TikTok page is cited.
 - Needs: 500 subscribers, 3 public uploads in 90 days, and 3,000 watch hours in 12 months OR 3 million
   Shorts views in 90 days. YouTube says these thresholds stay the same in 2027.
 - Unlocks: Super Thanks, channel memberships, Super Chat, and YouTube Shopping (affiliate product tags on
-  Shorts). Shopping affiliate also needs a US-type eligible country, not "made for kids", not a music channel.
+  Shorts). Shopping affiliate also needs YPP membership, an eligible country (the US is one), not "made for kids", not a music channel.
 - For us: tag a product only when the story has one (the yellow pencil video tags pencils). Never force it.
 - Tejas sets up: YouTube Studio > Earn > Apply, accept the Commerce Products Module, AdSense for payouts.
 
