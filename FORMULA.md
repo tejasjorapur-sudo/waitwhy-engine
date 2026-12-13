@@ -28,6 +28,7 @@ speedy_devv, scroll.engineer, Minute Zero). Structure and style only: never thei
 ## Human fingerprint (Dec 13; from a creator who says their channel was monetized in 7 days, Tejas pasted the transcript; that creator's claims)
 - That creator says purely AI-sounding scripts are what get rejected or ignored. Every script is told by
   one consistent narrator persona, loaded from persona.md (how he talks, his opinions, words he never says).
+- persona.md also lists 11 comedy patterns from viral animated shorts; use 2 to 3 per video.
 - Every script has exactly one genuine human beat: a quick joke, an opinion or an aside, ideally a
   self-aware one ("which, honestly, is the most Boston thing I have ever heard"). One, not five.
 - No generic filler: no "Let's dive in", "In today's video", "Have you ever wondered", "It's important to
