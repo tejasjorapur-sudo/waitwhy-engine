@@ -1,0 +1,2034 @@
+{
+ "meta": {
+  "voice": "en-us-ryan-high",
+  "wordsPerSecond": 4.0,
+  "targetSeconds": [
+   61,
+   75
+  ],
+  "charStyle": "bean",
+  "look": {
+   "ao": 0.9,
+   "bloom": 0.55,
+   "inkColor": "#2a1530",
+   "hardShadows": true,
+   "dof": 0.42,
+   "saturation": 1.12
+  },
+  "captionY": 0.63,
+  "captionStyle": "nunito",
+  "captionColor": "#ffffff",
+  "emphasisColor": "#ffd23f",
+  "sentenceMin": 1.5,
+  "sentenceMax": 7.5,
+  "leadIn": 0.04,
+  "tail": 0.1,
+  "noPad": true,
+  "searchPhrase": "how super glue was invented"
+ },
+ "characters": {
+  "harry": {
+   "height": 1.76,
+   "shirt": "#f4f4ef",
+   "pants": "#3d405b",
+   "shoes": "#2b2d42",
+   "hair": "#2b2118",
+   "hairStyle": "slick",
+   "glasses": true,
+   "tie": "#1d3557"
+  },
+  "fred": {
+   "height": 1.72,
+   "shirt": "#f4f4ef",
+   "pants": "#5c4033",
+   "shoes": "#3b2a1a",
+   "hair": "#b5651d",
+   "hairStyle": "curls",
+   "bowtie": "#2a9d8f"
+  },
+  "host": {
+   "height": 1.78,
+   "shirt": "#264653",
+   "pants": "#1b263b",
+   "shoes": "#111111",
+   "hair": "#3b2a1a",
+   "hairStyle": "slick",
+   "bowtie": "#c1121f",
+   "mustache": true
+  },
+  "p1": {
+   "height": 1.62,
+   "shirt": "#f28482",
+   "dress": true,
+   "shoes": "#3d405b",
+   "hair": "#f2c14e",
+   "hairStyle": "curls"
+  },
+  "p2": {
+   "height": 1.7,
+   "shirt": "#90be6d",
+   "pants": "#264653",
+   "shoes": "#fff",
+   "hair": "#4a2c17",
+   "hairStyle": "short"
+  },
+  "p3": {
+   "height": 1.66,
+   "shirt": "#ffd166",
+   "pants": "#6d597a",
+   "shoes": "#222",
+   "hair": "#8d99ae",
+   "hairStyle": "bald",
+   "glasses": true
+  }
+ },
+ "shots": [
+  {
+   "set": "studio",
+   "setParams": {},
+   "ambience": "crowdLight",
+   "camera": {
+    "move": "static",
+    "from": [
+     0.35,
+     1.25,
+     3.4
+    ],
+    "to": [
+     0.3,
+     1.3,
+     2.9
+    ],
+    "lookFrom": [
+     0.25,
+     1.55,
+     -1.0
+    ],
+    "lookTo": [
+     0.25,
+     1.55,
+     -1.0
+    ],
+    "fov": 44,
+    "aperture": 1.0
+   },
+   "actors": [
+    {
+     "id": "host",
+     "x": 0.0,
+     "z": -1.0,
+     "face": 1,
+     "acts": [
+      {
+       "do": "hang",
+       "held": true,
+       "lift": 0.32
+      }
+     ]
+    },
+    {
+     "id": "harry",
+     "x": 1.4,
+     "z": -0.5,
+     "face": -1,
+     "acts": [
+      {
+       "do": "tada"
+      }
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "name": "cheer",
+     "at": 0.0,
+     "gain": 0.35
+    }
+   ],
+   "cuts": [
+    {
+     "at": "@thrown",
+     "set": "lab",
+     "setParams": {
+      "year": 1942
+     },
+     "ambience": "room",
+     "actors": [],
+     "camera": {
+      "move": "static",
+      "from": [
+       0.45,
+       1.5,
+       -0.8
+      ],
+      "to": [
+       0.38,
+       1.42,
+       -0.9
+      ],
+      "lookFrom": [
+       0.02,
+       1.02,
+       -1.43
+      ],
+      "lookTo": [
+       0.02,
+       1.02,
+       -1.43
+      ],
+      "fov": 38,
+      "aperture": 0.6,
+      "roll": -10,
+      "rollTo": -6
+     },
+     "overlay": [
+      {
+       "type": "tag",
+       "text": "TOO STICKY",
+       "at": [
+        0.02,
+        1.18,
+        -1.43
+       ],
+       "t0": "@too"
+      }
+     ],
+     "sfx": [
+      {
+       "name": "stamp",
+       "at": "@too"
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "super",
+    "glue",
+    "sticky"
+   ]
+  },
+  {
+   "set": "lab",
+   "setParams": {
+    "year": 1942
+   },
+   "ambience": "room",
+   "camera": {
+    "move": "static",
+    "from": [
+     1.2,
+     1.45,
+     2.6
+    ],
+    "to": [
+     0.952,
+     1.406,
+     2.024
+    ],
+    "lookFrom": [
+     -0.4,
+     1.25,
+     -1.2
+    ],
+    "lookTo": [
+     -0.4,
+     1.25,
+     -1.2
+    ],
+    "fov": 42,
+    "aperture": 1.0
+   },
+   "actors": [
+    {
+     "id": "harry",
+     "x": -0.15,
+     "z": -0.72,
+     "face": 1,
+     "acts": [
+      {
+       "do": "talk"
+      },
+      {
+       "do": "proud",
+       "t0": "@Harry"
+      }
+     ]
+    }
+   ],
+   "overlay": [
+    {
+     "type": "tag",
+     "text": "HARRY COOVER",
+     "at": [
+      -0.15,
+      2.25,
+      -0.72
+     ],
+     "t0": "@Harry"
+    }
+   ],
+   "sfx": [
+    {
+     "name": "pop",
+     "at": "@Harry"
+    }
+   ],
+   "emphasis": [
+    "super",
+    "glue"
+   ]
+  },
+  {
+   "set": "lab",
+   "setParams": {
+    "year": 1942
+   },
+   "ambience": "room",
+   "camera": {
+    "move": "static",
+    "from": [
+     -2.25,
+     2.05,
+     -1.45
+    ],
+    "to": [
+     -2.35,
+     2.1,
+     -1.75
+    ],
+    "lookFrom": [
+     -2.75,
+     2.15,
+     -2.63
+    ],
+    "lookTo": [
+     -2.75,
+     2.15,
+     -2.63
+    ],
+    "fov": 40,
+    "aperture": 1.0
+   },
+   "cuts": [
+    {
+     "at": "@Harry",
+     "actors": [
+      {
+       "id": "harry",
+       "x": -0.15,
+       "z": -0.72,
+       "face": 1,
+       "acts": [
+        {
+         "do": "point"
+        }
+       ]
+      }
+     ],
+     "camera": {
+      "move": "static",
+      "from": [
+       -2.055,
+       1.393,
+       1.626
+      ],
+      "to": [
+       -2.144,
+       1.43,
+       1.557
+      ],
+      "lookFrom": [
+       0.0,
+       1.2,
+       -1.2
+      ],
+      "lookTo": [
+       0.0,
+       1.2,
+       -1.2
+      ],
+      "fov": 40,
+      "aperture": 1.0
+     }
+    },
+    {
+     "at": "@gun",
+     "actors": [],
+     "camera": {
+      "move": "topDown",
+      "target": [
+       0.35,
+       0.95,
+       -1.53
+      ],
+      "dist": 0.95,
+      "angle": 25,
+      "amount": 25,
+      "fov": 42,
+      "aperture": 0.6
+     },
+     "overlay": [
+      {
+       "type": "tag",
+       "text": "GUN SIGHT",
+       "at": [
+        0.35,
+        1.05,
+        -1.53
+       ],
+       "t0": 0.1
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "1942",
+    "gun"
+   ],
+   "hold": 0.35
+  },
+  {
+   "set": "lab",
+   "setParams": {
+    "year": 1942
+   },
+   "ambience": "room",
+   "camera": {
+    "move": "static",
+    "from": [
+     1.424,
+     1.324,
+     2.1
+    ],
+    "to": [
+     1.365,
+     1.337,
+     2.13
+    ],
+    "lookFrom": [
+     -0.2,
+     1.25,
+     -1.0
+    ],
+    "lookTo": [
+     -0.2,
+     1.25,
+     -1.0
+    ],
+    "fov": 40,
+    "aperture": 1.0,
+    "roll": 6,
+    "rollTo": 8
+   },
+   "actors": [
+    {
+     "id": "harry",
+     "x": -0.15,
+     "z": -0.72,
+     "face": 1,
+     "acts": [
+      {
+       "do": "pour",
+       "prop": "bottle"
+      },
+      {
+       "do": "worried",
+       "t0": "@sticking"
+      }
+     ]
+    }
+   ],
+   "cuts": [
+    {
+     "at": "@sticking",
+     "camera": {
+      "move": "static",
+      "from": [
+       0.522,
+       1.479,
+       2.713
+      ],
+      "to": [
+       0.512,
+       1.474,
+       2.715
+      ],
+      "lookFrom": [
+       -0.15,
+       1.36,
+       -0.72
+      ],
+      "lookTo": [
+       -0.15,
+       1.36,
+       -0.72
+      ],
+      "fov": 36,
+      "aperture": 1.0,
+      "roll": -6,
+      "rollTo": -6
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "name": "pour",
+     "at": 0.2,
+     "dur": 1.2
+    }
+   ],
+   "emphasis": [
+    "sticking"
+   ]
+  },
+  {
+   "set": "lab",
+   "setParams": {
+    "year": 1942
+   },
+   "ambience": "room",
+   "camera": {
+    "move": "static",
+    "from": [
+     -1.35,
+     1.3,
+     -0.75
+    ],
+    "to": [
+     -1.4,
+     1.25,
+     -0.9
+    ],
+    "lookFrom": [
+     -1.65,
+     1.02,
+     -1.45
+    ],
+    "lookTo": [
+     -1.65,
+     1.02,
+     -1.45
+    ],
+    "fov": 38,
+    "aperture": 0.6,
+    "roll": -9,
+    "rollTo": -9
+   },
+   "cuts": [
+    {
+     "at": "@tools",
+     "camera": {
+      "move": "static",
+      "from": [
+       -0.45,
+       1.35,
+       -0.85
+      ],
+      "to": [
+       -0.5,
+       1.3,
+       -1.0
+      ],
+      "lookFrom": [
+       -0.7,
+       1.08,
+       -1.65
+      ],
+      "lookTo": [
+       -0.7,
+       1.08,
+       -1.65
+      ],
+      "fov": 38,
+      "aperture": 0.6,
+      "roll": 9,
+      "rollTo": 9
+     }
+    },
+    {
+     "at": "@Harry",
+     "actors": [
+      {
+       "id": "harry",
+       "x": -0.15,
+       "z": -0.72,
+       "face": 1,
+       "acts": [
+        {
+         "do": "shock"
+        }
+       ]
+      }
+     ],
+     "camera": {
+      "move": "static",
+      "from": [
+       0.522,
+       1.479,
+       2.713
+      ],
+      "to": [
+       0.512,
+       1.474,
+       2.715
+      ],
+      "lookFrom": [
+       -0.15,
+       1.36,
+       -0.72
+      ],
+      "lookTo": [
+       -0.15,
+       1.36,
+       -0.72
+      ],
+      "fov": 36,
+      "aperture": 1.0
+     },
+     "sfx": [
+      {
+       "name": "boing",
+       "at": 0.05
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "glass",
+    "tools",
+    "Harry"
+   ],
+   "hold": 0.5
+  },
+  {
+   "set": "lab",
+   "setParams": {
+    "year": 1942,
+    "shelved": true
+   },
+   "ambience": "room",
+   "camera": {
+    "move": "static",
+    "from": [
+     -0.35,
+     1.72,
+     -1.75
+    ],
+    "to": [
+     -0.45,
+     1.7,
+     -1.95
+    ],
+    "lookFrom": [
+     -0.62,
+     1.68,
+     -2.43
+    ],
+    "lookTo": [
+     -0.62,
+     1.68,
+     -2.43
+    ],
+    "fov": 38,
+    "aperture": 0.6
+   },
+   "cuts": [
+    {
+     "at": "@nine",
+     "camera": {
+      "move": "static",
+      "from": [
+       -0.6,
+       1.9,
+       -0.4
+      ],
+      "to": [
+       -0.6,
+       1.85,
+       -0.7
+      ],
+      "lookFrom": [
+       -1.2,
+       1.8,
+       -2.4
+      ],
+      "lookTo": [
+       -1.2,
+       1.8,
+       -2.4
+      ],
+      "fov": 42,
+      "aperture": 1.0
+     },
+     "overlay": [
+      {
+       "type": "tag",
+       "text": "9 YEARS",
+       "at": [
+        -0.62,
+        2.0,
+        -2.42
+       ],
+       "t0": 0.05
+      }
+     ],
+     "sfx": [
+      {
+       "name": "ding",
+       "at": 0.05
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "nine"
+   ],
+   "hold": 0.35
+  },
+  {
+   "set": "lab",
+   "setParams": {
+    "year": 1951
+   },
+   "ambience": "room",
+   "camera": {
+    "move": "static",
+    "from": [
+     1.6,
+     1.5,
+     2.4
+    ],
+    "to": [
+     1.277,
+     1.461,
+     1.966
+    ],
+    "lookFrom": [
+     -0.2,
+     1.25,
+     -1.2
+    ],
+    "lookTo": [
+     -0.2,
+     1.25,
+     -1.2
+    ],
+    "fov": 42,
+    "aperture": 1.0
+   },
+   "actors": [
+    {
+     "id": "harry",
+     "x": -0.6,
+     "z": -0.7,
+     "face": 1,
+     "acts": [
+      {
+       "do": "talk"
+      }
+     ]
+    },
+    {
+     "id": "fred",
+     "x": 0.55,
+     "z": -0.6,
+     "face": -1,
+     "acts": [
+      {
+       "do": "idle"
+      }
+     ]
+    }
+   ],
+   "overlay": [
+    {
+     "type": "tag",
+     "text": "1951",
+     "at": [
+      0.0,
+      2.35,
+      -1.0
+     ],
+     "t0": 0.15
+    }
+   ],
+   "cuts": [
+    {
+     "at": "@jet",
+     "actors": [],
+     "camera": {
+      "move": "static",
+      "from": [
+       -2.3,
+       1.95,
+       0.95
+      ],
+      "to": [
+       -2.45,
+       1.95,
+       0.92
+      ],
+      "lookFrom": [
+       -3.28,
+       1.95,
+       0.9
+      ],
+      "lookTo": [
+       -3.28,
+       1.95,
+       0.9
+      ],
+      "fov": 40,
+      "aperture": 1.0
+     }
+    }
+   ],
+   "emphasis": [
+    "1951",
+    "jet"
+   ]
+  },
+  {
+   "set": "lab",
+   "setParams": {
+    "year": 1951
+   },
+   "ambience": "room",
+   "camera": {
+    "move": "static",
+    "from": [
+     2.158,
+     1.802,
+     2.114
+    ],
+    "to": [
+     2.09,
+     1.931,
+     2.127
+    ],
+    "lookFrom": [
+     0.45,
+     1.3,
+     -0.9
+    ],
+    "lookTo": [
+     0.45,
+     1.3,
+     -0.9
+    ],
+    "fov": 40,
+    "aperture": 1.0
+   },
+   "actors": [
+    {
+     "id": "fred",
+     "x": 0.6,
+     "z": -0.78,
+     "face": -1,
+     "acts": [
+      {
+       "do": "paint",
+       "prop": "bottle"
+      }
+     ]
+    },
+    {
+     "id": "harry",
+     "x": -0.7,
+     "z": -0.62,
+     "face": 1,
+     "acts": [
+      {
+       "do": "watch"
+      }
+     ]
+    }
+   ],
+   "overlay": [
+    {
+     "type": "tag",
+     "text": "FRED JOYNER",
+     "at": [
+      0.6,
+      2.2,
+      -0.78
+     ],
+     "t0": "@Fred"
+    }
+   ],
+   "cuts": [
+    {
+     "at": "@prisms",
+     "actors": [],
+     "camera": {
+      "move": "topDown",
+      "target": [
+       0.39,
+       1.06,
+       -1.63
+      ],
+      "dist": 0.95,
+      "angle": -20,
+      "amount": 20,
+      "fov": 42,
+      "aperture": 0.6
+     },
+     "sfx": [
+      {
+       "name": "pour",
+       "at": 0.1,
+       "dur": 0.8
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "prisms"
+   ]
+  },
+  {
+   "set": "lab",
+   "setParams": {
+    "year": 1951,
+    "glued": true
+   },
+   "ambience": "room",
+   "camera": {
+    "move": "static",
+    "from": [
+     0.85,
+     1.32,
+     -0.85
+    ],
+    "to": [
+     0.8,
+     1.3,
+     -0.95
+    ],
+    "lookFrom": [
+     0.37,
+     1.06,
+     -1.63
+    ],
+    "lookTo": [
+     0.37,
+     1.06,
+     -1.63
+    ],
+    "fov": 36,
+    "aperture": 0.6,
+    "roll": 10,
+    "rollTo": 7
+   },
+   "sfx": [
+    {
+     "name": "stamp",
+     "at": "@together"
+    }
+   ],
+   "cuts": [
+    {
+     "at": "@Permanently",
+     "actors": [
+      {
+       "id": "fred",
+       "x": 0.6,
+       "z": -0.78,
+       "face": -1,
+       "acts": [
+        {
+         "do": "shock"
+        }
+       ]
+      }
+     ],
+     "camera": {
+      "move": "static",
+      "from": [
+       1.199,
+       1.48,
+       2.666
+      ],
+      "to": [
+       1.191,
+       1.475,
+       2.668
+      ],
+      "lookFrom": [
+       0.6,
+       1.36,
+       -0.78
+      ],
+      "lookTo": [
+       0.6,
+       1.36,
+       -0.78
+      ],
+      "fov": 36,
+      "aperture": 1.0,
+      "roll": -8,
+      "rollTo": -8
+     }
+    }
+   ],
+   "emphasis": [
+    "Permanently"
+   ],
+   "hold": 0.3
+  },
+  {
+   "set": "lab",
+   "setParams": {
+    "year": 1951,
+    "glued": true
+   },
+   "ambience": "room",
+   "camera": {
+    "move": "static",
+    "from": [
+     0.326,
+     1.521,
+     2.474
+    ],
+    "to": [
+     0.24,
+     1.55,
+     2.479
+    ],
+    "lookFrom": [
+     0.0,
+     1.25,
+     -1.0
+    ],
+    "lookTo": [
+     0.0,
+     1.25,
+     -1.0
+    ],
+    "fov": 40,
+    "aperture": 1.0
+   },
+   "actors": [
+    {
+     "id": "fred",
+     "x": 0.6,
+     "z": -0.78,
+     "face": -1,
+     "acts": [
+      {
+       "do": "facepalm"
+      }
+     ]
+    },
+    {
+     "id": "harry",
+     "x": -0.55,
+     "z": -0.62,
+     "face": 1,
+     "acts": [
+      {
+       "do": "watch"
+      }
+     ]
+    }
+   ],
+   "cuts": [
+    {
+     "at": "@Great",
+     "actors": [
+      {
+       "id": "fred",
+       "x": 0.6,
+       "z": -0.78,
+       "face": -1,
+       "acts": [
+        {
+         "do": "worried"
+        }
+       ]
+      }
+     ],
+     "camera": {
+      "move": "static",
+      "from": [
+       0.978,
+       1.481,
+       2.697
+      ],
+      "to": [
+       0.973,
+       1.476,
+       2.698
+      ],
+      "lookFrom": [
+       0.6,
+       1.36,
+       -0.78
+      ],
+      "lookTo": [
+       0.6,
+       1.36,
+       -0.78
+      ],
+      "fov": 36,
+      "aperture": 1.0
+     },
+     "sfx": [
+      {
+       "name": "softthud",
+       "at": 0.05
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "solid",
+    "Fred"
+   ]
+  },
+  {
+   "set": "lab",
+   "setParams": {
+    "year": 1951,
+    "glued": true,
+    "tint": "golden"
+   },
+   "ambience": "room",
+   "camera": {
+    "move": "static",
+    "from": [
+     -2.123,
+     1.516,
+     2.183
+    ],
+    "to": [
+     -2.262,
+     1.557,
+     2.091
+    ],
+    "lookFrom": [
+     -0.3,
+     1.35,
+     -0.8
+    ],
+    "lookTo": [
+     -0.3,
+     1.35,
+     -0.8
+    ],
+    "fov": 40,
+    "aperture": 1.0
+   },
+   "actors": [
+    {
+     "id": "harry",
+     "x": -0.3,
+     "z": -0.7,
+     "face": 1,
+     "acts": [
+      {
+       "do": "think"
+      },
+      {
+       "do": "tada",
+       "t0": "@point"
+      }
+     ]
+    }
+   ],
+   "cuts": [
+    {
+     "at": "@realizes",
+     "camera": {
+      "move": "static",
+      "from": [
+       0.299,
+       1.48,
+       2.746
+      ],
+      "to": [
+       0.291,
+       1.475,
+       2.748
+      ],
+      "lookFrom": [
+       -0.3,
+       1.36,
+       -0.7
+      ],
+      "lookTo": [
+       -0.3,
+       1.36,
+       -0.7
+      ],
+      "fov": 36,
+      "aperture": 1.0
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "name": "ding",
+     "at": "@point"
+    }
+   ],
+   "emphasis": [
+    "point"
+   ]
+  },
+  {
+   "set": "lab",
+   "setParams": {
+    "year": 1951,
+    "glued": true,
+    "tint": "golden"
+   },
+   "ambience": "room",
+   "camera": {
+    "move": "static",
+    "from": [
+     0.299,
+     1.48,
+     2.746
+    ],
+    "to": [
+     0.291,
+     1.475,
+     2.748
+    ],
+    "lookFrom": [
+     -0.3,
+     1.36,
+     -0.7
+    ],
+    "lookTo": [
+     -0.3,
+     1.36,
+     -0.7
+    ],
+    "fov": 36,
+    "aperture": 1.0,
+    "roll": -5,
+    "rollTo": -5
+   },
+   "actors": [
+    {
+     "id": "harry",
+     "x": -0.3,
+     "z": -0.7,
+     "face": 1,
+     "acts": [
+      {
+       "do": "think"
+      }
+     ]
+    }
+   ],
+   "cuts": [
+    {
+     "at": "@heat",
+     "actors": [],
+     "camera": {
+      "move": "static",
+      "from": [
+       -0.35,
+       1.32,
+       -1.05
+      ],
+      "to": [
+       -0.4,
+       1.3,
+       -1.15
+      ],
+      "lookFrom": [
+       -0.48,
+       1.12,
+       -1.5
+      ],
+      "lookTo": [
+       -0.48,
+       1.12,
+       -1.5
+      ],
+      "fov": 36,
+      "aperture": 0.6
+     }
+    },
+    {
+     "at": "@clamps",
+     "actors": [],
+     "camera": {
+      "move": "static",
+      "from": [
+       -0.05,
+       1.4,
+       -1.15
+      ],
+      "to": [
+       -0.1,
+       1.38,
+       -1.25
+      ],
+      "lookFrom": [
+       -0.27,
+       1.28,
+       -1.75
+      ],
+      "lookTo": [
+       -0.27,
+       1.28,
+       -1.75
+      ],
+      "fov": 36,
+      "aperture": 0.6,
+      "roll": 8,
+      "rollTo": 8
+     }
+    }
+   ],
+   "emphasis": [
+    "Wait"
+   ]
+  },
+  {
+   "set": "molecules",
+   "setParams": {},
+   "ambience": "room",
+   "camera": {
+    "move": "static",
+    "from": [
+     0.0,
+     2.2,
+     4.4
+    ],
+    "to": [
+     0.0,
+     1.9,
+     3.8
+    ],
+    "lookFrom": [
+     0.0,
+     0.2,
+     0.0
+    ],
+    "lookTo": [
+     0.0,
+     0.2,
+     0.0
+    ],
+    "fov": 42,
+    "aperture": 1.0
+   },
+   "overlay": [
+    {
+     "type": "tag",
+     "text": "WATER",
+     "at": [
+      1.2,
+      0.25,
+      0.8
+     ],
+     "t0": "@water"
+    }
+   ],
+   "cuts": [
+    {
+     "at": "@film",
+     "camera": {
+      "move": "static",
+      "from": [
+       -1.2,
+       0.5,
+       1.6
+      ],
+      "to": [
+       -0.9,
+       0.45,
+       1.3
+      ],
+      "lookFrom": [
+       -0.6,
+       0.08,
+       0.2
+      ],
+      "lookTo": [
+       -0.6,
+       0.08,
+       0.2
+      ],
+      "fov": 40,
+      "aperture": 1.0,
+      "roll": -6,
+      "rollTo": -6
+     }
+    }
+   ],
+   "emphasis": [
+    "water"
+   ]
+  },
+  {
+   "set": "molecules",
+   "setParams": {
+    "linkAt": "@link"
+   },
+   "ambience": "room",
+   "camera": {
+    "move": "static",
+    "from": [
+     0.0,
+     2.6,
+     4.2
+    ],
+    "to": [
+     0.0,
+     2.3,
+     3.6
+    ],
+    "lookFrom": [
+     0.0,
+     0.4,
+     0.0
+    ],
+    "lookTo": [
+     0.0,
+     0.4,
+     0.0
+    ],
+    "fov": 44,
+    "aperture": 1.0
+   },
+   "overlay": [
+    {
+     "type": "tag",
+     "text": "GLUE",
+     "at": [
+      -1.6,
+      1.4,
+      0.0
+     ],
+     "t0": 0.1
+    }
+   ],
+   "sfx": [
+    {
+     "name": "pop",
+     "at": "@link"
+    },
+    {
+     "name": "pop",
+     "at": "@chains",
+     "gain": 0.3
+    }
+   ],
+   "cuts": [
+    {
+     "at": "@chains",
+     "camera": {
+      "move": "static",
+      "from": [
+       -3.2,
+       0.7,
+       1.4
+      ],
+      "to": [
+       -2.6,
+       0.6,
+       1.2
+      ],
+      "lookFrom": [
+       0.0,
+       0.22,
+       0.0
+      ],
+      "lookTo": [
+       0.0,
+       0.22,
+       0.0
+      ],
+      "fov": 40,
+      "aperture": 1.0,
+      "roll": -5,
+      "rollTo": -2
+     }
+    }
+   ],
+   "emphasis": [
+    "chains"
+   ]
+  },
+  {
+   "set": "lab",
+   "setParams": {
+    "year": 1951,
+    "tint": "golden"
+   },
+   "ambience": "room",
+   "camera": {
+    "move": "static",
+    "from": [
+     -0.942,
+     1.484,
+     3.171
+    ],
+    "to": [
+     0.25,
+     1.484,
+     3.173
+    ],
+    "lookFrom": [
+     -1.05,
+     1.05,
+     -0.3
+    ],
+    "lookTo": [
+     0.25,
+     1.05,
+     -0.3
+    ],
+    "fov": 40,
+    "aperture": 1.0
+   },
+   "actors": [
+    {
+     "id": "p1",
+     "x": -1.4,
+     "z": -0.3,
+     "face": 1,
+     "acts": [
+      {
+       "do": "conga",
+       "x1": 0.4,
+       "t1": 3.2
+      }
+     ]
+    }
+   ],
+   "cuts": [
+    {
+     "at": "@ten",
+     "camera": {
+      "move": "static",
+      "from": [
+       -0.05,
+       1.55,
+       4.9
+      ],
+      "to": [
+       0.15,
+       1.55,
+       4.6
+      ],
+      "lookFrom": [
+       -0.05,
+       1.0,
+       -0.3
+      ],
+      "lookTo": [
+       0.15,
+       1.0,
+       -0.3
+      ],
+      "fov": 44,
+      "aperture": 1.0
+     },
+     "actors": [
+      {
+       "id": "p1",
+       "x": 0.9,
+       "z": -0.3,
+       "face": 1,
+       "acts": [
+        {
+         "do": "conga",
+         "x1": 1.6,
+         "t1": 2.6
+        }
+       ]
+      },
+      {
+       "id": "harry",
+       "x": 0.3,
+       "z": -0.3,
+       "face": 1,
+       "acts": [
+        {
+         "do": "conga",
+         "x1": 1.0,
+         "t1": 2.6
+        }
+       ]
+      },
+      {
+       "id": "p2",
+       "x": -0.3,
+       "z": -0.3,
+       "face": 1,
+       "acts": [
+        {
+         "do": "conga",
+         "x1": 0.39999999999999997,
+         "t1": 2.6
+        }
+       ]
+      },
+      {
+       "id": "fred",
+       "x": -0.9,
+       "z": -0.3,
+       "face": 1,
+       "acts": [
+        {
+         "do": "conga",
+         "x1": -0.20000000000000007,
+         "t1": 2.6
+        }
+       ]
+      },
+      {
+       "id": "p3",
+       "x": -1.5,
+       "z": -0.3,
+       "face": 1,
+       "acts": [
+        {
+         "do": "conga",
+         "x1": -0.8,
+         "t1": 2.6
+        }
+       ]
+      }
+     ],
+     "sfx": [
+      {
+       "name": "cheer",
+       "at": 0.1,
+       "gain": 0.3
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "conga"
+   ]
+  },
+  {
+   "set": "lab",
+   "setParams": {
+    "year": 1951,
+    "product": true
+   },
+   "ambience": "room",
+   "camera": {
+    "move": "static",
+    "from": [
+     0.35,
+     1.45,
+     -0.95
+    ],
+    "to": [
+     0.3,
+     1.38,
+     -1.05
+    ],
+    "lookFrom": [
+     0.02,
+     1.05,
+     -1.5
+    ],
+    "lookTo": [
+     0.02,
+     1.05,
+     -1.5
+    ],
+    "fov": 38,
+    "aperture": 0.6,
+    "roll": -6,
+    "rollTo": -6
+   },
+   "overlay": [
+    {
+     "type": "tag",
+     "text": "1958",
+     "at": [
+      0.02,
+      1.35,
+      -1.5
+     ],
+     "t0": 0.15
+    }
+   ],
+   "sfx": [
+    {
+     "name": "cash",
+     "at": "@sale"
+    }
+   ],
+   "cuts": [
+    {
+     "at": "@1959",
+     "set": "studio",
+     "setParams": {},
+     "ambience": "crowdLight",
+     "camera": {
+      "move": "static",
+      "from": [
+       1.5,
+       1.7,
+       3.9
+      ],
+      "to": [
+       1.0,
+       1.6,
+       3.3
+      ],
+      "lookFrom": [
+       0.0,
+       1.4,
+       -1.0
+      ],
+      "lookTo": [
+       0.0,
+       1.4,
+       -1.0
+      ],
+      "fov": 44,
+      "aperture": 1.0
+     },
+     "actors": [
+      {
+       "id": "host",
+       "x": -0.55,
+       "z": -0.6,
+       "face": 1,
+       "acts": [
+        {
+         "do": "talk"
+        }
+       ]
+      },
+      {
+       "id": "harry",
+       "x": 2.1,
+       "z": -0.5,
+       "face": -1,
+       "acts": [
+        {
+         "do": "walk",
+         "x1": 1.4,
+         "t1": 1.2
+        },
+        {
+         "do": "proud",
+         "t0": 1.2
+        }
+       ]
+      }
+     ],
+     "sfx": [
+      {
+       "name": "cheer",
+       "at": 0.1,
+       "gain": 0.35
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "1958",
+    "1959"
+   ]
+  },
+  {
+   "set": "studio",
+   "setParams": {},
+   "ambience": "crowdLight",
+   "camera": {
+    "move": "static",
+    "from": [
+     0.45,
+     2.35,
+     -0.35
+    ],
+    "to": [
+     0.4,
+     2.4,
+     -0.45
+    ],
+    "lookFrom": [
+     0.0,
+     2.6,
+     -1.0
+    ],
+    "lookTo": [
+     0.0,
+     2.6,
+     -1.0
+    ],
+    "fov": 36,
+    "aperture": 0.6,
+    "roll": 8,
+    "rollTo": 4
+   },
+   "cuts": [
+    {
+     "at": "@lifts",
+     "camera": {
+      "move": "static",
+      "from": [
+       0.6,
+       0.55,
+       2.6
+      ],
+      "to": [
+       0.526,
+       0.56,
+       2.369
+      ],
+      "lookFrom": [
+       0.0,
+       1.35,
+       -1.0
+      ],
+      "lookTo": [
+       0.0,
+       1.35,
+       -1.0
+      ],
+      "fov": 44,
+      "aperture": 1.0
+     },
+     "actors": [
+      {
+       "id": "host",
+       "x": 0.0,
+       "z": -1.0,
+       "face": 1,
+       "acts": [
+        {
+         "do": "hang",
+         "lift": 0.32
+        }
+       ]
+      },
+      {
+       "id": "harry",
+       "x": 1.4,
+       "z": -0.5,
+       "face": -1,
+       "acts": [
+        {
+         "do": "proud"
+        }
+       ]
+      }
+     ],
+     "sfx": [
+      {
+       "name": "boing",
+       "at": 0.1
+      },
+      {
+       "name": "cheer",
+       "at": 0.35,
+       "gain": 0.4
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "single",
+    "drop"
+   ]
+  },
+  {
+   "set": "studio",
+   "setParams": {},
+   "ambience": "crowdLight",
+   "camera": {
+    "move": "static",
+    "from": [
+     0.235,
+     0.151,
+     2.449
+    ],
+    "to": [
+     0.207,
+     0.148,
+     2.45
+    ],
+    "lookFrom": [
+     0.0,
+     0.7,
+     -1.0
+    ],
+    "lookTo": [
+     0.0,
+     0.7,
+     -1.0
+    ],
+    "fov": 42,
+    "aperture": 1.0
+   },
+   "actors": [
+    {
+     "id": "host",
+     "x": 0.0,
+     "z": -1.0,
+     "face": 1,
+     "acts": [
+      {
+       "do": "hang",
+       "held": true,
+       "lift": 0.32
+      }
+     ]
+    }
+   ],
+   "cuts": [
+    {
+     "at": "@One",
+     "actors": [],
+     "camera": {
+      "move": "static",
+      "from": [
+       0.3,
+       2.6,
+       -0.55
+      ],
+      "to": [
+       0.28,
+       2.6,
+       -0.6
+      ],
+      "lookFrom": [
+       0.0,
+       2.61,
+       -1.0
+      ],
+      "lookTo": [
+       0.0,
+       2.61,
+       -1.0
+      ],
+      "fov": 34,
+      "aperture": 0.6
+     },
+     "sfx": [
+      {
+       "name": "ding",
+       "at": 0.05
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "One"
+   ],
+   "hold": 0.3
+  },
+  {
+   "set": "studio",
+   "setParams": {},
+   "ambience": "crowdLight",
+   "camera": {
+    "move": "static",
+    "from": [
+     0.433,
+     1.384,
+     2.49
+    ],
+    "to": [
+     0.6,
+     1.6,
+     4.4
+    ],
+    "lookFrom": [
+     0.2,
+     1.5,
+     -1.0
+    ],
+    "lookTo": [
+     0.2,
+     1.5,
+     -1.0
+    ],
+    "fov": 44,
+    "aperture": 1.0
+   },
+   "actors": [
+    {
+     "id": "host",
+     "x": 0.0,
+     "z": -1.0,
+     "face": 1,
+     "acts": [
+      {
+       "do": "hang",
+       "held": true,
+       "lift": 0.32
+      }
+     ]
+    },
+    {
+     "id": "harry",
+     "x": 1.4,
+     "z": -0.5,
+     "face": -1,
+     "acts": [
+      {
+       "do": "proud"
+      }
+     ]
+    }
+   ],
+   "cuts": [
+    {
+     "at": "@famous",
+     "camera": {
+      "move": "static",
+      "from": [
+       0.948,
+       1.481,
+       2.969
+      ],
+      "to": [
+       0.954,
+       1.476,
+       2.97
+      ],
+      "lookFrom": [
+       1.4,
+       1.36,
+       -0.5
+      ],
+      "lookTo": [
+       1.4,
+       1.36,
+       -0.5
+      ],
+      "fov": 36,
+      "aperture": 1.0
+     },
+     "actors": [
+      {
+       "id": "harry",
+       "x": 1.4,
+       "z": -0.5,
+       "face": -1,
+       "acts": [
+        {
+         "do": "tada"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "emphasis": [
+    "famous",
+    "sticky"
+   ]
+  }
+ ]
+}

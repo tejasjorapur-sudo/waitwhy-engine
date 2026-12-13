@@ -1,0 +1,7 @@
+node_modules/
+.venv/
+models/
+out/
+remotion/public/projects/
+remotion/public/fonts/
+__pycache__/

@@ -1,0 +1,958 @@
+{
+  "meta": {
+    "title": "The Lazy Kid Who Changed High Jump",
+    "fps": 30,
+    "width": 1080,
+    "height": 1920,
+    "voice": "en-us-ryan-high",
+    "wordsPerSecond": 4.0,
+    "targetSeconds": [
+      60,
+      65
+    ],
+    "captionColor": "#ffffff",
+    "emphasisColor": "#ffd23f"
+  },
+  "characters": {
+    "dick": {
+      "height": 1.93,
+      "build": "skinny",
+      "skin": "#f4c7a1",
+      "shirt": "#2f9e6e",
+      "number": "8",
+      "pants": "#26408b",
+      "shoes": "#ffffff",
+      "hair": "#8a4b2a",
+      "hairStyle": "mop"
+    },
+    "prof": {
+      "height": 1.75,
+      "build": "round",
+      "skin": "#e9b48a",
+      "shirt": "#f5f5f0",
+      "pants": "#3d405b",
+      "shoes": "#2b2b2b",
+      "hair": "#d9d9d9",
+      "hairStyle": "bald",
+      "glasses": true,
+      "bowtie": "#e63946"
+    },
+    "coach": {
+      "height": 1.8,
+      "build": "round",
+      "skin": "#d9a173",
+      "shirt": "#c1121f",
+      "pants": "#2b2d42",
+      "shoes": "#222222",
+      "hair": "#3a2a1a",
+      "hairStyle": "cap",
+      "cap": "#1d3557",
+      "mustache": true,
+      "prop": "clipboard"
+    },
+    "reporter": {
+      "height": 1.75,
+      "build": "normal",
+      "skin": "#c68a5e",
+      "shirt": "#e9c46a",
+      "pants": "#6d597a",
+      "shoes": "#3b2f2f",
+      "hair": "#1b1b1b",
+      "hairStyle": "fedora",
+      "hat": "#5c4033",
+      "prop": "newspaper"
+    },
+    "jumperA": {
+      "height": 1.85,
+      "build": "normal",
+      "skin": "#f1c27d",
+      "shirt": "#e76f51",
+      "number": "3",
+      "pants": "#264653",
+      "shoes": "#ffffff",
+      "hair": "#2a1a0a",
+      "hairStyle": "short"
+    },
+    "jumperB": {
+      "height": 1.82,
+      "build": "normal",
+      "skin": "#8d5524",
+      "shirt": "#4361ee",
+      "number": "5",
+      "pants": "#1b263b",
+      "shoes": "#ffffff",
+      "hair": "#111111",
+      "hairStyle": "short"
+    }
+  },
+  "shots": [
+    {
+      "note": "HOOK: role + number. Hero mid-flop over a 7 ft bar in the big stadium.",
+      "set": "stadium",
+      "setParams": {
+        "barHeight": 2.24,
+        "crowd": 1.0
+      },
+      "ambience": "crowd",
+      "camera": {
+        "move": "trackRight",
+        "target": [
+          0.7,
+          1.7,
+          0
+        ],
+        "dist": 8.5,
+        "height": 1.2,
+        "angle": 32,
+        "fov": 40,
+        "amount": 2.0
+      },
+      "actors": [
+        {
+          "id": "dick",
+          "acts": [
+            {
+              "do": "flop",
+              "t0": 0.2,
+              "t1": 3.6,
+              "x0": -6.5,
+              "x1": 1.6
+            },
+            {
+              "do": "cheer",
+              "t0": 3.6,
+              "x0": 1.6
+            }
+          ]
+        }
+      ],
+      "overlay": [
+        {
+          "type": "tag",
+          "text": "2.24 m",
+          "at": [
+            0,
+            2.24,
+            -1.6
+          ],
+          "t0": 0.8
+        }
+      ],
+      "emphasis": [
+        "1968",
+        "backwards",
+        "gold"
+      ],
+      "sfx": [
+        {
+          "name": "steps",
+          "at": 0.3,
+          "dur": 1.4
+        },
+        {
+          "name": "thud",
+          "at": 3.2
+        },
+        {
+          "name": "cheer",
+          "at": "@gold"
+        }
+      ]
+    },
+    {
+      "note": "SETUP: meet the narrator and the struggling teen.",
+      "set": "schoolField",
+      "setParams": {
+        "barHeight": 1.6,
+        "pit": "sand"
+      },
+      "ambience": "birds",
+      "camera": {
+        "move": "dollyIn",
+        "target": [
+          0.15,
+          1.1,
+          0.8
+        ],
+        "dist": 6,
+        "height": 1.3,
+        "angle": 10,
+        "fov": 44,
+        "focus": "prof"
+      },
+      "actors": [
+        {
+          "id": "prof",
+          "x": -0.3,
+          "z": 2.4,
+          "face": 1,
+          "acts": [
+            {
+              "do": "talk"
+            }
+          ]
+        },
+        {
+          "id": "dick",
+          "x": 0.7,
+          "z": -1.0,
+          "face": -1,
+          "acts": [
+            {
+              "do": "idle",
+              "t0": 0
+            },
+            {
+              "do": "shrug",
+              "t0": "@not"
+            }
+          ]
+        }
+      ],
+      "talker": "prof",
+      "emphasis": [
+        "Dick",
+        "Fosbury",
+        "Oregon",
+        "not"
+      ],
+      "sfx": []
+    },
+    {
+      "note": "SETUP: the straddle, face down, bar knocked off.",
+      "set": "schoolField",
+      "setParams": {
+        "barHeight": 1.6,
+        "pit": "sand",
+        "barFallAt": 3.0
+      },
+      "ambience": "birds",
+      "camera": {
+        "move": "orbitLeft",
+        "target": [
+          0.5,
+          1.2,
+          0
+        ],
+        "dist": 7.5,
+        "height": 1.0,
+        "angle": 38,
+        "fov": 38,
+        "amount": 18
+      },
+      "actors": [
+        {
+          "id": "dick",
+          "acts": [
+            {
+              "do": "straddle",
+              "t0": 0.6,
+              "t1": 3.4,
+              "x0": -6,
+              "x1": 1.4
+            },
+            {
+              "do": "lie",
+              "t0": 3.4,
+              "x0": 1.4
+            }
+          ]
+        },
+        {
+          "id": "jumperA",
+          "x": -1.0,
+          "z": 2.6,
+          "face": 1,
+          "acts": [
+            {
+              "do": "watch"
+            },
+            {
+              "do": "facepalm",
+              "t0": 3.2
+            }
+          ]
+        }
+      ],
+      "emphasis": [
+        "straddle",
+        "down",
+        "knocking"
+      ],
+      "sfx": [
+        {
+          "name": "steps",
+          "at": 0.6,
+          "dur": 1.6
+        },
+        {
+          "name": "clank",
+          "at": 3.0
+        },
+        {
+          "name": "thud",
+          "at": 3.3
+        }
+      ]
+    },
+    {
+      "note": "TURN BEGINS: first backwards attempt, camera cranes up to the sky.",
+      "set": "schoolField",
+      "setParams": {
+        "barHeight": 1.6,
+        "pit": "sand"
+      },
+      "ambience": "birds",
+      "camera": {
+        "move": "craneUp",
+        "target": [
+          0.6,
+          1.5,
+          0
+        ],
+        "dist": 7,
+        "height": 0.6,
+        "angle": 30,
+        "fov": 40,
+        "amount": 1.6
+      },
+      "actors": [
+        {
+          "id": "dick",
+          "acts": [
+            {
+              "do": "flop",
+              "t0": 0.3,
+              "t1": 4.4,
+              "x0": -6,
+              "x1": 1.4,
+              "timeWarp": "apex"
+            }
+          ]
+        }
+      ],
+      "emphasis": [
+        "back",
+        "head",
+        "sky"
+      ],
+      "sfx": [
+        {
+          "name": "steps",
+          "at": 0.3,
+          "dur": 1.6
+        },
+        {
+          "name": "whoosh",
+          "at": 2.2
+        },
+        {
+          "name": "thud",
+          "at": 4.2
+        }
+      ]
+    },
+    {
+      "note": "DOUBTER: the newspaper mocks him.",
+      "set": "townStreet",
+      "setParams": {
+        "headline": "WORLD'S LAZIEST HIGH JUMPER?"
+      },
+      "ambience": "street",
+      "camera": {
+        "move": "dollyIn",
+        "target": [
+          0.5,
+          1.4,
+          0.6
+        ],
+        "dist": 5.6,
+        "height": 1.2,
+        "angle": -14,
+        "fov": 42,
+        "focus": "reporter"
+      },
+      "actors": [
+        {
+          "id": "reporter",
+          "x": -0.15,
+          "z": 1.5,
+          "face": 1,
+          "acts": [
+            {
+              "do": "read",
+              "t0": 0
+            },
+            {
+              "do": "laugh",
+              "t0": "@quote"
+            }
+          ]
+        }
+      ],
+      "talker": "reporter",
+      "emphasis": [
+        "laziest",
+        "newspaper",
+        "quote"
+      ],
+      "sfx": [
+        {
+          "name": "paper",
+          "at": 0.1
+        },
+        {
+          "name": "paper",
+          "at": 1.0
+        }
+      ]
+    },
+    {
+      "note": "DOUBTER 2: coach wags a finger, hero worried.",
+      "set": "schoolField",
+      "setParams": {
+        "barHeight": 1.6,
+        "pit": "sand"
+      },
+      "ambience": "birds",
+      "camera": {
+        "move": "push",
+        "target": [
+          0.35,
+          1.2,
+          1.0
+        ],
+        "dist": 5.5,
+        "height": 1.3,
+        "angle": -4,
+        "fov": 46,
+        "focus": "coach"
+      },
+      "actors": [
+        {
+          "id": "coach",
+          "x": -0.45,
+          "z": 2.2,
+          "face": 1,
+          "acts": [
+            {
+              "do": "scold"
+            }
+          ]
+        },
+        {
+          "id": "dick",
+          "x": 1.35,
+          "z": 0.2,
+          "face": -1,
+          "acts": [
+            {
+              "do": "idle"
+            },
+            {
+              "do": "worried",
+              "t0": "@heads"
+            }
+          ]
+        }
+      ],
+      "talker": "coach",
+      "emphasis": [
+        "necks",
+        "heads",
+        "warned"
+      ],
+      "sfx": [
+        {
+          "name": "whistle",
+          "at": 0.15
+        }
+      ]
+    },
+    {
+      "note": "ESCALATION: foam pit arrives, he keeps flopping higher.",
+      "set": "schoolField",
+      "setParams": {
+        "barHeight": 1.85,
+        "pit": "foam"
+      },
+      "ambience": "birds",
+      "camera": {
+        "move": "trackRight",
+        "target": [
+          0.6,
+          1.6,
+          0
+        ],
+        "dist": 8,
+        "height": 1.0,
+        "angle": 28,
+        "fov": 40,
+        "amount": 2.4
+      },
+      "actors": [
+        {
+          "id": "dick",
+          "acts": [
+            {
+              "do": "flop",
+              "t0": 0.4,
+              "t1": 3.6,
+              "x0": -6.5,
+              "x1": 1.5
+            },
+            {
+              "do": "cheer",
+              "t0": 3.6,
+              "x0": 1.5
+            }
+          ]
+        }
+      ],
+      "overlay": [
+        {
+          "type": "tag",
+          "text": "HIGHER",
+          "at": [
+            0,
+            1.85,
+            -1.6
+          ],
+          "t0": 2.0
+        }
+      ],
+      "emphasis": [
+        "foam",
+        "flopping",
+        "higher"
+      ],
+      "sfx": [
+        {
+          "name": "steps",
+          "at": 0.4,
+          "dur": 1.4
+        },
+        {
+          "name": "softthud",
+          "at": 3.3
+        },
+        {
+          "name": "boing",
+          "at": 3.4
+        }
+      ]
+    },
+    {
+      "note": "ESCALATION: college meet, straddle jumpers stare.",
+      "set": "stadium",
+      "setParams": {
+        "barHeight": 2.05,
+        "crowd": 0.35,
+        "palette": "college"
+      },
+      "ambience": "crowdLight",
+      "camera": {
+        "move": "orbitRight",
+        "target": [
+          -0.1,
+          1.4,
+          0.8
+        ],
+        "dist": 7.5,
+        "height": 1.2,
+        "angle": 20,
+        "fov": 44,
+        "amount": 16
+      },
+      "actors": [
+        {
+          "id": "dick",
+          "acts": [
+            {
+              "do": "flop",
+              "t0": 0.2,
+              "t1": 3.4,
+              "x0": -6.5,
+              "x1": 1.5
+            },
+            {
+              "do": "lie",
+              "t0": 3.4,
+              "x0": 1.5
+            }
+          ]
+        },
+        {
+          "id": "jumperA",
+          "x": -1.2,
+          "z": 2.8,
+          "face": 1,
+          "acts": [
+            {
+              "do": "watch"
+            },
+            {
+              "do": "shock",
+              "t0": "@stop"
+            }
+          ]
+        },
+        {
+          "id": "jumperB",
+          "x": -2.0,
+          "z": 1.6,
+          "face": 1,
+          "acts": [
+            {
+              "do": "watch"
+            },
+            {
+              "do": "shock",
+              "t0": "@stare"
+            }
+          ]
+        }
+      ],
+      "emphasis": [
+        "college",
+        "stare",
+        "straddle"
+      ],
+      "sfx": [
+        {
+          "name": "steps",
+          "at": 0.2,
+          "dur": 1.5
+        },
+        {
+          "name": "thud",
+          "at": 3.1
+        },
+        {
+          "name": "gasp",
+          "at": "@stop"
+        }
+      ]
+    },
+    {
+      "note": "TURN: Olympic final, record clearance, huge crowd.",
+      "set": "stadium",
+      "setParams": {
+        "barHeight": 2.24,
+        "crowd": 1.0,
+        "flags": true
+      },
+      "ambience": "crowd",
+      "camera": {
+        "move": "orbitLeft",
+        "target": [
+          0.6,
+          1.7,
+          0
+        ],
+        "dist": 9,
+        "height": 1.4,
+        "angle": 34,
+        "fov": 40,
+        "amount": 22
+      },
+      "actors": [
+        {
+          "id": "dick",
+          "acts": [
+            {
+              "do": "flop",
+              "t0": 0.6,
+              "t1": 4.2,
+              "x0": -6.5,
+              "x1": 1.6
+            },
+            {
+              "do": "cheer",
+              "t0": 4.2,
+              "x0": 1.6
+            }
+          ]
+        }
+      ],
+      "overlay": [
+        {
+          "type": "tag",
+          "text": "2.24 m",
+          "at": [
+            0,
+            2.24,
+            -1.6
+          ],
+          "t0": "@two"
+        }
+      ],
+      "emphasis": [
+        "Mexico",
+        "eighty",
+        "record",
+        "two",
+        "four"
+      ],
+      "sfx": [
+        {
+          "name": "steps",
+          "at": 0.6,
+          "dur": 1.6
+        },
+        {
+          "name": "thud",
+          "at": 4.0
+        },
+        {
+          "name": "cheer",
+          "at": 4.0
+        },
+        {
+          "name": "camera",
+          "at": 4.3
+        }
+      ]
+    },
+    {
+      "note": "REVEAL 1 (You see): slow-motion arch with arrows.",
+      "set": "schoolField",
+      "setParams": {
+        "barHeight": 1.85,
+        "pit": "foam",
+        "tint": "reveal"
+      },
+      "ambience": "wind",
+      "camera": {
+        "move": "dollyIn",
+        "target": [
+          0.1,
+          1.9,
+          0
+        ],
+        "dist": 6.2,
+        "height": 0.2,
+        "angle": 26,
+        "fov": 38
+      },
+      "actors": [
+        {
+          "id": "dick",
+          "acts": [
+            {
+              "do": "flop",
+              "t0": -2.0,
+              "t1": 7.0,
+              "x0": -6.0,
+              "x1": 1.5,
+              "timeWarp": "freeze"
+            }
+          ]
+        }
+      ],
+      "overlay": [
+        {
+          "type": "archArrows",
+          "actor": "dick",
+          "t0": "@hips"
+        }
+      ],
+      "emphasis": [
+        "see",
+        "arches",
+        "hips",
+        "rise",
+        "down"
+      ],
+      "sfx": [
+        {
+          "name": "ding",
+          "at": "@see"
+        },
+        {
+          "name": "whoosh",
+          "at": "@hips"
+        }
+      ]
+    },
+    {
+      "note": "REVEAL 2: the centre of mass dot passes UNDER the bar.",
+      "set": "schoolField",
+      "setParams": {
+        "barHeight": 1.85,
+        "pit": "foam",
+        "tint": "reveal"
+      },
+      "ambience": "wind",
+      "camera": {
+        "move": "trackRight",
+        "target": [
+          0.1,
+          1.6,
+          0
+        ],
+        "dist": 6.8,
+        "height": 0.6,
+        "angle": 22,
+        "fov": 40,
+        "amount": 1.4
+      },
+      "actors": [
+        {
+          "id": "dick",
+          "acts": [
+            {
+              "do": "flop",
+              "t0": -0.2,
+              "t1": 5.4,
+              "x0": -4.2,
+              "x1": 1.6,
+              "timeWarp": "apex"
+            }
+          ]
+        }
+      ],
+      "overlay": [
+        {
+          "type": "com",
+          "actor": "dick",
+          "t0": 0.4
+        }
+      ],
+      "emphasis": [
+        "center",
+        "mass",
+        "under",
+        "over"
+      ],
+      "sfx": [
+        {
+          "name": "ding",
+          "at": "@under"
+        }
+      ]
+    },
+    {
+      "note": "REVEAL 3: professor at the chalkboard explains the energy saving.",
+      "set": "classroom",
+      "setParams": {
+        "board": "com"
+      },
+      "ambience": "room",
+      "camera": {
+        "move": "push",
+        "target": [
+          0.2,
+          1.5,
+          0.8
+        ],
+        "dist": 5.4,
+        "height": 1.4,
+        "angle": 6,
+        "fov": 38,
+        "focus": "prof"
+      },
+      "actors": [
+        {
+          "id": "prof",
+          "x": -0.35,
+          "z": 1.0,
+          "face": 1,
+          "acts": [
+            {
+              "do": "talk"
+            },
+            {
+              "do": "point",
+              "t0": "@energy"
+            }
+          ]
+        }
+      ],
+      "talker": "prof",
+      "emphasis": [
+        "lower",
+        "less",
+        "energy",
+        "higher"
+      ],
+      "sfx": [
+        {
+          "name": "chalk",
+          "at": 0.3
+        },
+        {
+          "name": "chalk",
+          "at": 1.6
+        }
+      ]
+    },
+    {
+      "note": "PAYOFF IMAGE: a hero silhouette frozen over the bar, sun behind, camera rises.",
+      "set": "stadium",
+      "setParams": {
+        "barHeight": 2.24,
+        "crowd": 1.0,
+        "flags": true,
+        "tint": "golden"
+      },
+      "ambience": "crowd",
+      "camera": {
+        "move": "craneUp",
+        "target": [
+          0.3,
+          2.0,
+          0
+        ],
+        "dist": 8,
+        "height": 0.0,
+        "angle": 24,
+        "fov": 42,
+        "amount": 1.8
+      },
+      "actors": [
+        {
+          "id": "dick",
+          "acts": [
+            {
+              "do": "flop",
+              "t0": -1.6,
+              "t1": 8.0,
+              "x0": -6.0,
+              "x1": 1.6,
+              "timeWarp": "freeze"
+            }
+          ]
+        },
+        {
+          "id": "jumperA",
+          "x": -1.7,
+          "z": 3.6,
+          "face": 1,
+          "acts": [
+            {
+              "do": "cheer"
+            }
+          ]
+        }
+      ],
+      "emphasis": [
+        "Today",
+        "every",
+        "backwards",
+        "lazy",
+        "Oregon"
+      ],
+      "sfx": [
+        {
+          "name": "cheer",
+          "at": 0.2
+        },
+        {
+          "name": "ding",
+          "at": "@lazy"
+        }
+      ]
+    }
+  ]
+}
