@@ -1,0 +1,82 @@
+# Sprint log (overnight, Dec 13): daily videos built with the cartoon-shorts-kit
+
+Every video: true story, each fact checked in 2+ reliable sources; kit rules (SKILL.md); checkers PASS before render;
+reviewer subagent on the contact sheet (max 2 fix rounds); flaw_scan; sound.py mix; pushed only to test-renders, never posted.
+
+## Voice fix (applies to 004 and every later video)
+Problem (measured on 004): Piper length_scale 0.86 (0.79 on character lines) = 4.37 words/s while speaking; pauses of
+0.15 s median between sentences; every sentence normalized to full scale, so the joined take clipped (true peak +0.1 dBTP);
+sentence loudness jumped by 7.1 LU. No atempo/time-stretch was involved.
+Fix: kit/audio/make_voice_v2.py. Natural pace (length_scale 0.95, the model's default noise 0.667/0.8), pauses 0.30 s
+(0.42 s around character lines), no per-sentence normalization, gentle levelling, one gain to -18 LUFS, limiter -1 dBTP.
+After: 3.4 words/s, true peak -4.4 dBTP, loudness spread 3.4 LU. Before/after: media/voice-tests/004-before.m4a, 004-after.m4a
+(the "after" clip is the slower 1.12 test setting; videos use 0.95 to stay within 55-70 s).
+Not tried: other free male voices (huggingface.co is blocked from the cloud session).
+
+## Voice fix, round 2: Kokoro-82M am_fenrir (applies to 006 and every later video)
+From the research note voice-fix-2026-12-13: Piper ryan slurs when pushed, the old per-sentence pace fit swung
+length_scale 0.57-1.04 in one video, espeak says "nineteen hundred forty-two", and the ryan dataset is CC BY-NC-SA
+(non-commercial). New: kit audio/make_voice_kokoro.py, Kokoro-82M (Apache-2.0) via kokoro-onnx, voice am_fenrir, ONE
+speed 1.2, one call per line, 0.30 s / 0.45 s pauses, 5 ms fades, years and % as words, stem chain (highpass, de-esser,
+2:1 compressor, loudnorm) then -16 LUFS. Mix ceiling now -2 dBTP; 720p copy AAC 128k.
+Measured on the re-voice: 004 65.7 s, 005 65.7 s, 006 63.3 s, -16.0 LUFS, true peak -4.1 dBTP.
+004 and 005 were approved by Tejas with the Piper (make_voice_v2) voice and are posted from his side, so their pushed
+files were left as they are and their kit source was set back to the Piper take; the Kokoro takes are kept as
+audio/voice_en_kokoro.wav. 006 is the first video with the new voice. Clips: media/voice-tests/006-before-piper.m4a
+(make_voice_v2 Piper) and 006-after-kokoro.m4a.
+
+## 004 · how the Post-it note was invented (first kit build)
+- Review round 1 (fix first): giant gold "dome" over heads = a blonde hair style with vol 1.2-1.3 and a wide cap; burst
+  unreadable; fingertip touch in the subtitle band; macro hero tiny; sepia church and macro; jar and pads not visible.
+- Round 2 fixes: hair toned down; burst camera at chest height with bookmarks flying toward the lens; fingertips at ~40 %
+  height; macro hero beside the spheres with the contact line near 45 %; cool church walls, blue cyclorama; shelf reframed;
+  bigger pad stack. Round 2 verdict: two quick fixes (book covered the face, hero cut at the edge), both applied.
+- Timing now derives from the word clock (shots start 1 f before their line), so re-voicing re-times the whole video.
+- Checkers: camera 12 cuts / FOV <= 100 / still runs 0 f; all contacts, feet and clearances PASS; script 232 words, 68.5 s.
+- flaw_scan: 193 events; every sheet checked: camera reveal/push-ins, strip peel/press, laugh cycles (intended motion).
+- Sound: -14.0 LUFS, -2.0 dBTP, music 19.8 LU under the voice, music drops 0.8 s before the bookmark burst (payoff hit).
+
+## 005 · how the microwave was invented
+- Topic picked with adapt/picker.py (score 2.6; runners-up Silly Putty, Velcro, pacemaker). Sources: APS News, IEEE Spectrum,
+  History.com, Library of Congress, Lemelson-MIT, Wikipedia.
+- Carried over from 004: word-clock timing, music drop before the payoff (the popcorn snow), bigger characters
+  (two-shot framing checked so nobody is cut), captions kept off faces (hook bar raised out of the subtitle band).
+- Script 225 words (trimmed from 232 so it fits 70 s with the natural voice).
+- Checker rounds: cut check failed 3 times (macro waves→dance, hook→pocket, pocket→popcorn were not real jumps) →
+  new camera angles; hand-on-bench gap 1.3 cm → actor moved; hand-on-oven gap 15 cm → actor moved closer. Then all PASS.
+- Visual fixes from the contact sheet: pocket camera was inside the body → reframed from the left; candy bar too big
+  (scale 1.3) and in the subtitle band (target lowered); snow shot too wide; assistant cut at the frame edge.
+- Sound: -14.0 LUFS, -1.7 dBTP, music 20.1 LU under the voice, 126 effects, music drop 21.1-22.1 s before the popcorn snow.
+- Final: 67.4 s, 1080 copy 69.1 MB, small copy 6.4 MB. Pushed at 04193a7.
+
+## 006 · how Play-Doh was invented
+- Chosen by me, not scored by adapt/picker.py: same everyday-object idea type as the picker's pick, with a twist origin
+  and a big visual payoff. Sources:
+  Smithsonian Magazine, The Strong museum, Wikipedia, Hasbro (2015, 2 billion cans), Fortune (2016, 3 billion).
+- New this time: five places (a sooty 1930s living room, the company shop, a nursery classroom, a macro world inside the
+  dough, a kids' TV studio). The hook wall is a live canvas: every dough stroke wipes the soot off and the patterned
+  wallpaper shows through; the loop replays the same strokes so frame 0 matches the last frame (soot jump 0.000).
+- Payoff: the kids' dough city grows from the table to the ceiling (46 blocks, 6 towers), with a clear lane cut through
+  it so the "Can we keep it?" close-up sees the kid. Music drops 31.7-32.7 s, right before the city starts to grow.
+- Checker rounds: 3 cuts not measured as jumps (hook→roll, kids→keep, keep→name) → new angles; teacher stood 9 cm inside
+  the table → moved. Then all PASS: 11 cuts, FOV <= 88, roll 0, still 0.5 %, script 231 words (67.5 s with Piper, 62.9 s with Kokoro).
+- Contact-sheet fixes: clean strokes first read as floating planks (the paper was drawn under its own background) →
+  fixed so the wallpaper pattern shows; tiny city blocks showed as black specks on the table → hidden until they grow;
+  macro and kids shots reframed closer; TV host closer.
+- Sound (Kokoro voice, final): -14.0 LUFS, -3.0 dBTP, music 20.2 LU under the voice, 119 effects, no gap over 4 s, hit on frame 0,
+  music drop 30.1-31.1 s before the city.
+- Reviewer round 1 (fix first, 6 items), all applied before the final render: the city was thin bars below the
+  ceiling and hid two kids → 6 fixed towers in a front row that reach the ceiling, 70 wider blocks, camera cranes up and
+  back; macro Joe cut by the frame edge → camera recentred; a dotted column in the shop (hidden tower cans drawing their
+  ink outlines) → hidden cans moved under the floor; the billions tower was short and off to the side → 400 cans, rises in
+  1.1 s past the ceiling, moved to the middle; "homes burn coal" had Joe tiny and the smoke hidden in the ceiling →
+  closer camera, smoke now rolls out of the stove toward the wall; floating purple chair seat removed.
+
+## What I'd fix next
+- Done: a better male voice (Kokoro am_fenrir, from GitHub release files, no huggingface needed).
+- 40-50 s scripts (about 150-170 words with Kokoro at 1.2) and a payoff-first opening shot from 007 on.
+- Faster contact-sheet loop: stills are ~1 s/frame with software WebGL; a GPU environment would cut render time ~10x.
+
+## Cadence from here
+Tejas switched from the overnight sprint to the normal cycle: one video per day, pushed to test-renders, posting on his
+side. Every video keeps the ducked music bed under the narration (about 20 LU under the voice, ducking while speaking).

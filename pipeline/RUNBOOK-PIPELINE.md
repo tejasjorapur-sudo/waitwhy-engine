@@ -1,5 +1,68 @@
 # Daily video runbook (for a fresh cloud session or a scheduled run)
 
+> **From 004 on, every daily run follows the cartoon-shorts-kit (`pipeline/kit/`, start at `kit/SKILL.md`).**
+> The older pipeline below (sections 0 to 9) made 001 to 003 and stays here for reference and for its
+> story-picking rules (section 2), which still apply. The kit section right below is the procedure to use.
+
+## Daily run with the kit (004 and later)
+
+The kit's own `SKILL.md` is the rulebook: script rules, production sheet, sets built once from reusable
+functions, 2D cards on a 3D skeleton with planted feet, pure-function poses and camera, checkers, flaw scan,
+sound mix, word-by-word subtitles, no other on-screen text, no call to action. Approval stops in SKILL.md are
+skipped for the daily run: Tejas approves at the post step. **Nothing here posts anywhere.** Push only to
+`test-renders` (`media/daily/`), never `main`.
+
+`kit/shorts/post_it/` is the worked example and the template (004, the Post-it note).
+
+### Setup in a fresh cloud session (about 5 min)
+
+```bash
+git clone --depth 1 --branch test-renders https://github.com/tejasjorapur-sudo/waitwhy-engine
+cd waitwhy-engine/pipeline
+./setup.sh                                   # Python venv (numpy, scipy, soundfile)
+../.venv/bin/pip install kokoro-onnx          # narrator voice; models into ~/.cache/kokoro (kokoro-onnx release model-files-v1.0)
+cd kit && npm install && npm run typecheck && npm run check     # must print RESULT: PASS
+# HDRI: dl.polyhaven.org is blocked in the cloud. Use the CC0 Poly Haven file from the drei-assets GitHub mirror:
+mkdir -p public/sky && curl -sL -o public/sky/st_fagans_interior_1k.hdr \
+  https://raw.githubusercontent.com/pmndrs/drei-assets/master/hdri/st_fagans_interior_1k.hdr
+# Subtitle font (OFL) ships in public/fonts/Inter-ExtraBold.otf (Montserrat is not reachable from the cloud).
+# Sound effects: Kenney CC0 packs (impact + interface sounds) into kit/sfx/, then index them:
+python3 audio/sfxlib.py build-index sfx
+```
+
+Chrome: Remotion's own Chrome download (remotion.media) is blocked. Always pass the preinstalled shell:
+
+```bash
+CH=$(ls -d /opt/pw-browsers/chromium_headless_shell-*/chrome-headless-shell-linux64/chrome-headless-shell | head -1)
+```
+
+Use `../.venv/bin/python` for the Python tools (it has scipy, pillow and soundfile: `pip install scipy pillow soundfile` if not).
+
+### Steps for daily video 00N
+
+1. Pick and verify the story exactly as in section 2 below (two reliable sources per fact; check `STORIES.md`).
+2. `cp -r shorts/post_it shorts/<slug>` and rewrite: `voice_en.txt` (hook "He/She + past-tense verb",
+   205-235 words, one big exaggeration, an ending that loops into frame 0, 0-4 short character lines),
+   `PRODUCTION.md` (production sheet), `layout.ts` (marks, beats, SHOTS: at most 12 cuts, FOV <= 112, roll <= 18),
+   `cast.ts`, `acting.ts`, `sets.ts`, `world.ts`, `cues.ts`, `checks.ts`.
+3. Voice: `../.venv/bin/python audio/make_voice_kokoro.py shorts/<slug>` (Kokoro-82M am_fenrir, one speed 1.2,
+   writes audio/voice_en.wav, words_en.json and words.ts). Never run voice_prep or any time-stretch afterwards.
+   Fit the length with the script, not the speed.
+4. Cost test first: `node scripts/stills.mjs shorts/<slug>/index.ts <Comp> out/cost 0.5 $(seq 0 10 90)`.
+5. `npx tsx shorts/<slug>/checks.ts` must print `RESULT: PASS`.
+6. Contact sheet: `node scripts/stills.mjs shorts/<slug>/index.ts <Comp> out/sheet 0.25 <33 frames>`; a separate
+   reviewer subagent judges it; at most 2 fix rounds; checks must stay PASS after each round.
+7. Flaw scan: render the no-captions comp at `--scale=0.5` to `out/clean.mp4`, `npx tsx shorts/<slug>/make_flaw_meta.ts`,
+   then `python3 checkers/flaw_scan.py out/clean.mp4 out/flaws --meta shorts/<slug>/flaw_meta.json` and look at every sheet.
+8. Sound: `cues.ts` writes audio/cues.json; `make_music.py` writes the music bed; then
+   `audio/sound.py --voice ... --cues ... --sfx-lib sfx --music ... --music-lu 15.5`: target -14 LUFS, -1 dBTP,
+   music about 20 LU under the voice (adjust --music-lu until the report says so).
+9. Full render: `npx remotion render shorts/<slug>/index.ts <Comp> out/<slug>_silent.mp4 --crf=16 --gl=swangle
+   --concurrency=4 --timeout=240000 --browser-executable=$CH` (about 25 min for 62 s), mux with the mix,
+   make the 720x1280 copy under 7 MB, write `post.txt` (Title, Description, Hashtags, Search phrase, Cover frame).
+10. Push with `push_daily.sh` (copy the two files into `out/<slug>/` as `<slug>_720x1280.mp4` and `post.txt`).
+
+
 This folder is the whole pipeline that made `media/daily/001-how-super-glue-was-invented.mp4`:
 a script plus a shot list go in, and a 1080x1920 master plus a 720x1280 iPhone copy under 7 MB come out.
 Everything is code: Piper TTS (offline voice), Three.js toon sets, 2D SVG characters, Remotion renders.
@@ -52,8 +115,13 @@ cp -r projects/super-glue projects/<slug>
   Each entry: `set`, `setParams`, `camera`, `actors`, `cuts` (sub-shots at `"@word"` anchors),
   `overlay` tags, `sfx`, `emphasis`, optional `hold`. Aim for ~27 to 35 shots a minute.
   Keep the `back_off` rule (character cameras >= 3.5 m from their look point) and the `meta` block.
-* Sets available: `lab`, `studio`, `molecules`, `office`, `workshop`, `macro`, `classroom`,
-  `townStreet`, `schoolField`, `stadium`, plus whatever later videos added (see `remotion/src/three/`).
+* Sets available: `lab` (year 1942/1951/1968), `studio`, `molecules`, `office`, `workshop`, `macro`, `classroom`,
+  `townStreet`, `schoolField`, `stadium`; from 002: `springShop`, `toyDept`, `slinkyStage` (sets4.ts,
+  with an animated walking/dropping coil); from 003: `plasticShop`, `bubbleHome`, `greenhouse`,
+  `computerRoom`, `bubbleStage` (sets5.ts, with `bubbleSheet`); from 004: `lab68`, `church`, `office78`,
+  `kitchen`, `noteStage` (sets6.ts). Look at `projects/*/make_shots.py` for working camera coordinates.
+  Extra acts added along the way: `bounce` (`base`, `amp`), `hang`, `conga`, `walk` with `x1`.
+  Set params whose name ends in `At` (walkAt, dropAt, popAt, peelAt, ...) accept `"@word"` anchors.
   A new story usually needs one new set: copy a builder in `sets3.ts`/`sets4.ts`, register it in
   `sets.ts` `BUILDERS`. Use `inked(geometry, toon(color))`, canvas textures via `tex()`, real window
   walls for sun shadows, `lightBeam` + `dust` for beams, readable labels on props.
@@ -100,7 +168,9 @@ Then push the iPhone copy and the text (never the master, never posts anywhere):
 
 It commits `media/daily/<NNN>-<search-phrase-slug>.mp4/.txt` to `test-renders` and prints the raw URLs.
 GitHub's raw cache can serve a 404 on the branch URL for a few minutes after a push; the printed
-commit URL works at once. Add the story to `STORIES.md` in the same commit if you can.
+commit URL works at once. Set `COMMIT_TRAILERS` to add trailer lines (for example your session's
+attribution) to that commit. Then add the story to `STORIES.md` and push the updated `pipeline/` copy
+(`pipeline/STORIES.md` plus any new sets) so the next run sees it.
 
 ## 6. Troubleshooting
 
