@@ -80,3 +80,24 @@ audio/voice_en_kokoro.wav. 006 is the first video with the new voice. Clips: med
 ## Cadence from here
 Tejas switched from the overnight sprint to the normal cycle: one video per day, pushed to test-renders, posting on his
 side. Every video keeps the ducked music bed under the narration (about 20 LU under the voice, ducking while speaking).
+
+## Views check (Dec 13, Buffer metrics relayed from Tejas's posting chat; YouTube not refreshed yet)
+| Video | Length | IG views / avg watch | TikTok views / avg watch | Comments / shares |
+|---|---|---|---|---|
+| 001 Super glue | 71.8 s | 1,551 / 25.4 s (26 likes, 2 saves) | 561 / 22.5 s (34 likes) | 0 / 0 |
+| 002 Slinky | 72.1 s | 1,508 / 29.0 s | 129 / 22.0 s | 0 / 0 |
+| 003 Bubble wrap | 68.4 s | 1,385 / 22.5 s | 114 / 19.7 s | 0 / 0 |
+Reading: viewers leave at about 20-29 s, so only about a third of each video is watched; the payoff (placed in the second
+half) is never seen by most people; the caption question gets no comments because it is not in the video itself.
+
+## Rule changes for 007 onward (and why)
+1. Length 40-45 s (about 140-155 words with Kokoro at 1.2): the average watch is ~25 s, so a shorter video is watched a
+   larger share and loops sooner.
+2. The visual payoff in the first 1.5 s, and the most surprising fact before 15 s: most viewers are gone by 25 s.
+3. A new visual beat or twist line every 5-7 s (no shot or line longer than ~7 s without a change): the drop-off sits
+   around 20 s, where the old scripts had their longest explanation stretch.
+4. The spoken last line is a one-word or either/or question about the story (e.g. "Keep it or toss it?"), and the last
+   shot loops back to the opening shot: 0 comments so far, and a spoken, easy-to-answer question is the cheapest test.
+   Note: this is a question about the story, not a "like/subscribe" call to action, so it stays within the kit's no-CTA rule.
+5. Checker windows change with it: script 135-160 words, duration 40-45 s (checks.ts per short).
+Metric to watch on 007+: average watch as a % of length (now ~35 %), and comments per 1,000 views (now 0).

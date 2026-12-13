@@ -45,6 +45,9 @@ Use `../.venv/bin/python` for the Python tools (it has scipy, pillow and soundfi
    205-235 words, one big exaggeration, an ending that loops into frame 0, 0-4 short character lines),
    `PRODUCTION.md` (production sheet), `layout.ts` (marks, beats, SHOTS: at most 12 cuts, FOV <= 112, roll <= 18),
    `cast.ts`, `acting.ts`, `sets.ts`, `world.ts`, `cues.ts`, `checks.ts`.
+0. From 007 on (views check, see SPRINT_LOG.md): 40-45 s, 135-160 words; payoff image in the first 1.5 s and the most
+   surprising fact before 15 s; a new visual beat or twist every 5-7 s; the last spoken line is a one-word or either/or
+   question about the story, over a shot that loops back to the opening shot.
 3. Voice: `../.venv/bin/python audio/make_voice_kokoro.py shorts/<slug>` (Kokoro-82M am_fenrir, one speed 1.2,
    writes audio/voice_en.wav, words_en.json and words.ts). Never run voice_prep or any time-stretch afterwards.
    Fit the length with the script, not the speed.
