@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw
 
 INK = (24, 19, 33, 255)
 NOODLE_INK = (38, 22, 44, 255)   # dark plum outline used by the noodle style
-STYLE = "noodle"                 # default drawing style for every Look; "classic" = the v2 tube-limb look
+STYLE = "noodle"                 # default drawing style for every Look; "classic" = the v2 tube-limb look; "blocky" = box avatars
 FOOT_Y = 0.03
 SKIN = [(246, 214, 182), (224, 178, 140), (190, 140, 100), (150, 104, 72), (112, 76, 54)]
 
@@ -195,7 +195,12 @@ class Rig:
 
     def draw(self, p, facing=1, props=None):
         style = self.look.style or STYLE
-        img = self._draw_noodle(p, facing, props) if style == "noodle" else self._draw_classic(p, facing, props)
+        if style == "blocky":
+            img = self._draw_blocky(p, facing, props)
+        elif style == "noodle":
+            img = self._draw_noodle(p, facing, props)
+        else:
+            img = self._draw_classic(p, facing, props)
         sq = p.get("squash", 1.0)
         if abs(sq - 1.0) > 0.004:
             # squash and stretch about the feet, keeping volume
@@ -452,6 +457,176 @@ class Rig:
             props["both"](self, d, ef_e, eb_e, f)
         return img
 
+    # ---------------------------------------------------------------- blocky style ("In a world where" shorts)
+    # Original block-built avatars: box head, box torso, one-piece box limbs that swing from the shoulder and hip,
+    # seen in a slight 3/4 view so every part reads as a solid block. Same pose keys as the other styles.
+    def _hull(self, pts):
+        pts = sorted(set((round(a, 6), round(b, 6)) for a, b in pts))
+        if len(pts) < 3:
+            return pts
+        def cr(o, a, b):
+            return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+        lo, up = [], []
+        for q in pts:
+            while len(lo) >= 2 and cr(lo[-2], lo[-1], q) <= 0:
+                lo.pop()
+            lo.append(q)
+        for q in reversed(pts):
+            while len(up) >= 2 and cr(up[-2], up[-1], q) <= 0:
+                up.pop()
+            up.append(q)
+        return lo[:-1] + up[:-1]
+
+    def _block(self, img, quad, col, f, dep=0.020, ow=0.0062, top=True):
+        """a box seen at 3/4: quad = 4 front corners (any order around); the back face is offset away from facing and up."""
+        d = ImageDraw.Draw(img)
+        o = (-f * dep, dep * 0.55)
+        back = [(a + o[0], b + o[1]) for a, b in quad]
+        hull = self._hull(list(quad) + back)
+        side = tuple(int(v * 0.70) for v in col)
+        self._npoly(d, hull, side, ow)
+        if top:
+            # lighter top face: the edge of the front quad with the highest y, joined to its back copy
+            ys = sorted(range(4), key=lambda k: -quad[k][1])[:2]
+            a, b = quad[ys[0]], quad[ys[1]]
+            lite = tuple(min(255, int(v * 1.14) + 10) for v in col)
+            self._npoly(d, [a, b, (b[0] + o[0], b[1] + o[1]), (a[0] + o[0], a[1] + o[1])], lite, 0.0)
+        self._shaded_poly(img, quad, col, f)
+        d = ImageDraw.Draw(img)
+        P = [self.P(*q) for q in quad]
+        d.line(P + [P[0]], fill=NOODLE_INK, width=max(2, int(ow * self.S)), joint="curve")
+        return d
+
+    def _limb_quad(self, root, g, length, w, t0=0.0, t1=1.0):
+        """front face of a box limb hanging from root along angle g (from straight down), between t0 and t1 of its length."""
+        dx, dy = math.sin(g), -math.cos(g)
+        nx, ny = -dy, dx
+        a = (root[0] + dx * length * t0, root[1] + dy * length * t0)
+        b = (root[0] + dx * length * t1, root[1] + dy * length * t1)
+        hw = w / 2
+        return [(a[0] + nx * hw, a[1] + ny * hw), (a[0] - nx * hw, a[1] - ny * hw),
+                (b[0] - nx * hw, b[1] - ny * hw), (b[0] + nx * hw, b[1] + ny * hw)]
+
+    def _draw_blocky(self, p, facing=1, props=None):
+        L = self.look
+        img = Image.new("RGBA", (self.S, self.S), (0, 0, 0, 0))
+        f = facing
+        h = L.height
+        wid = L.width
+        legL = 0.20 * h
+        tl = 0.19 * h
+        tw = 0.085 * wid                     # torso half width
+        legW = tw * 0.98
+        armW = 0.056 * (0.9 + 0.1 * wid)
+        armL = 0.185 * h
+        hip = (p["shake"], FOOT_Y + legL - p["crouch"] + p["bob"])
+        lean = _rad(p["lean"]) * f
+
+        def rot(v, a):
+            return (v[0] * math.cos(a) + v[1] * math.sin(a), -v[0] * math.sin(a) + v[1] * math.cos(a))
+
+        def tp(x, y):
+            v = rot((x, y), lean)
+            return (hip[0] + v[0], hip[1] + v[1])
+        dark = lambda c, k=0.84: tuple(int(v * k) for v in c)
+        sleeve = L.top2 if L.coat else L.top
+        ang_arm = lambda ua, la: _rad(ua + 0.45 * la) * f + lean
+        ang_leg = lambda th, sh: _rad(th + 0.35 * sh) * f
+        shoulder_y = tl - armW * 0.5
+        # back arm, back leg
+        sb = tp(-f * (tw + armW * 0.5 + 0.003), shoulder_y)
+        gb = ang_arm(p["ua_b"], p["la_b"])
+        self._block(img, self._limb_quad(sb, gb, armL, armW, 0.0, 0.72), dark(sleeve), f, 0.016)
+        self._block(img, self._limb_quad(sb, gb, armL, armW, 0.72, 1.0), dark(L.skin), f, 0.016, top=False)
+        eb = (sb[0] + math.sin(gb) * armL, sb[1] - math.cos(gb) * armL)
+        if props and "b" in props:
+            props["b"](self, ImageDraw.Draw(img), eb, gb, f)
+        hb = (hip[0] - f * legW * 0.5, hip[1])
+        gl = ang_leg(p["th_b"], p["sh_b"])
+        self._block(img, self._limb_quad(hb, gl, legL, legW, 0.0, 0.82), dark(L.legs), f, 0.018)
+        self._block(img, self._limb_quad(hb, gl, legL, legW, 0.82, 1.0), dark(L.shoes), f, 0.018, top=False)
+        # front leg
+        hf = (hip[0] + f * legW * 0.5, hip[1])
+        gl = ang_leg(p["th_f"], p["sh_f"])
+        self._block(img, self._limb_quad(hf, gl, legL, legW, 0.0, 0.82), L.legs, f, 0.018)
+        self._block(img, self._limb_quad(hf, gl, legL, legW, 0.82, 1.0), L.shoes, f, 0.018, top=False)
+        # torso
+        tq = [tp(-tw, tl), tp(tw, tl), tp(tw, -0.004), tp(-tw, -0.004)]
+        d = self._block(img, tq, L.top, f, 0.024)
+        if L.dress:
+            self._block(img, [tp(-tw * 1.02, tl * 0.35), tp(tw * 1.02, tl * 0.35), tp(tw * 1.3, -0.06 * h), tp(-tw * 1.3, -0.06 * h)], L.dress, f, 0.02)
+            d = ImageDraw.Draw(img)
+        if L.stripes:
+            for k in range(3):
+                yy = tl * (0.25 + 0.25 * k)
+                self._npoly(d, [tp(-tw, yy), tp(tw, yy), tp(tw, yy + 0.016), tp(-tw, yy + 0.016)], L.stripes, 0.0)
+        if L.coat:
+            lap = L.scarf if L.scarf is not None else L.top2
+            self._npoly(d, [tp(-tw * 0.15, tl), tp(tw * 0.15, tl), tp(0, tl * 0.45)], (245, 245, 240), 0.004)
+            self._npoly(d, [tp(-tw * 0.55, tl), tp(-tw * 0.15, tl), tp(0, tl * 0.45), tp(-tw * 0.35, tl * 0.55)], lap, 0.004)
+            self._npoly(d, [tp(tw * 0.55, tl), tp(tw * 0.15, tl), tp(0, tl * 0.45), tp(tw * 0.35, tl * 0.55)], lap, 0.004)
+        if L.tie:
+            self._npoly(d, [tp(-0.008, tl * 0.98), tp(0.008, tl * 0.98), tp(0.012, tl * 0.40), tp(0, tl * 0.30), tp(-0.012, tl * 0.40)], L.tie, 0.004)
+        if L.apron:
+            self._npoly(d, [tp(-tw * 0.7, tl * 0.75), tp(tw * 0.7, tl * 0.75), tp(tw * 0.8, 0.0), tp(-tw * 0.8, 0.0)], (250, 250, 245), 0.005)
+        if L.scarf and not L.coat:
+            self._npoly(d, [tp(-tw * 0.9, tl * 1.0), tp(tw * 0.9, tl * 1.0), tp(tw * 0.9, tl * 0.86), tp(-tw * 0.9, tl * 0.86)], L.scarf, 0.005)
+        if L.badge:
+            self._star(d, tp(-0.04 * f, tl * 0.72), 0.017, L.badge)
+        if L.buttons:
+            for k in range(3):
+                self._ncirc(d, tp(0.004 * f, tl * (0.80 - 0.22 * k)), 0.006, L.buttons, 0.0025)
+        # head: a box, centred on the neck, nodding by position only (stays upright so it reads as a block)
+        hw = 0.088 * (0.92 + 0.08 * h)
+        hh = hw * 0.96
+        ha = lean + _rad(p["head"]) * f
+        nv = rot((0, hh + 0.010), ha)
+        neck = tp(0, tl)
+        hc = (neck[0] + nv[0] + f * 0.004, neck[1] + nv[1])
+        x, y = hc
+        dep = 0.026
+        cx = x + f * dep * 0.5; cy = y - dep * 0.27       # front face centre (box centred on the neck)
+        hq = [(cx - hw, cy + hh), (cx + hw, cy + hh), (cx + hw, cy - hh), (cx - hw, cy - hh)]
+        d = self._block(img, hq, L.skin, f, dep, 0.0075)
+        if not L.bald and L.hat not in ("top", "guard", "captain", "beanie"):
+            # hair: a slab on top with a blocky fringe toward the front
+            hy = cy + hh * 0.42
+            if L.hair_style == "long":
+                self._block(img, [(cx - hw * 1.08, cy + hh * 1.1), (cx + hw * 1.08, cy + hh * 1.1), (cx + hw * 1.08, cy - hh * 0.55),
+                                  (cx - hw * 1.08, cy - hh * 0.55)], L.hair, f, dep + 0.004, 0.0075)
+                d = self._block(img, hq, L.skin, f, 0.0001, 0.0075, top=False)
+            fr = [(cx - hw * 1.04, cy + hh * 1.12), (cx + hw * 1.04, cy + hh * 1.12), (cx + hw * 1.04, hy),
+                  (cx + f * hw * 0.2, hy), (cx + f * hw * 0.2, hy - hh * 0.18), (cx - f * hw * 0.35, hy - hh * 0.18), (cx - f * hw * 0.35, hy),
+                  (cx - hw * 1.04, hy)]
+            if f < 0:
+                fr = [(2 * cx - a, b) for a, b in fr]
+            dd = ImageDraw.Draw(img)
+            o = (-f * dep, dep * 0.55)
+            top = [(cx - hw * 1.04, cy + hh * 1.12), (cx + hw * 1.04, cy + hh * 1.12),
+                   (cx + hw * 1.04 + o[0], cy + hh * 1.12 + o[1]), (cx - hw * 1.04 + o[0], cy + hh * 1.12 + o[1])]
+            self._npoly(dd, self._hull(top), tuple(min(255, int(v * 1.2) + 12) for v in L.hair), 0.0062)
+            sidex = cx - f * hw * 1.04
+            self._npoly(dd, [(sidex, cy + hh * 1.12), (sidex + o[0], cy + hh * 1.12 + o[1]), (sidex + o[0], hy + o[1] - hh * 0.25),
+                             (sidex, hy - hh * 0.25)], tuple(int(v * 0.72) for v in L.hair), 0.0062)
+            self._npoly(dd, fr, L.hair, 0.0062)
+            d = ImageDraw.Draw(img)
+        self._nface(d, cx, cy - hh * 0.06, hw * 1.02, f, p, fx_off=0.10, sweat=True)
+        if L.hat:
+            self._nhat(d, (cx, cy + hh * 0.18), hw * 1.08, ha, f)
+            d = ImageDraw.Draw(img)
+        # front arm on top
+        sf = tp(f * (tw + armW * 0.5 + 0.003), shoulder_y)
+        gf = ang_arm(p["ua_f"], p["la_f"])
+        self._block(img, self._limb_quad(sf, gf, armL, armW, 0.0, 0.72), sleeve, f, 0.016)
+        self._block(img, self._limb_quad(sf, gf, armL, armW, 0.72, 1.0), L.skin, f, 0.016, top=False)
+        ef = (sf[0] + math.sin(gf) * armL, sf[1] - math.cos(gf) * armL)
+        d = ImageDraw.Draw(img)
+        if props and "f" in props:
+            props["f"](self, d, ef, gf, f)
+        if props and "both" in props:
+            props["both"](self, d, ef, eb, f)
+        return img
+
     def _shaded_poly(self, img, pts, col, f):
         """fill a shape with a soft lit-from-front gradient (form shading) and no outline."""
         m = Image.new("L", img.size, 0)
@@ -531,9 +706,16 @@ class Rig:
             # a light sheen stroke
             a_ = self.P(x - r * 0.55 * f, y + r * 0.92); b_ = self.P(x - r * 0.05 * f, y + r * 0.98)
             d.line([a_, b_], fill=tuple(min(255, int(v * 1.35) + 20) for v in L.hair), width=int(0.006 * S))
-        # face
+        self._nface(d, x, y, r, f, p)
+        self._nhat(d, c, r, ha, f)
+
+    def _nface(self, d, x, y, r, f, p, fx_off=0.30, sweat=True):
+        """eyes, brows, blush, mouth, beard and sweat for a head centred at (x, y) of size r (shared by noodle and blocky)."""
+        L = self.look
+        S = self.S
+        skin = L.skin
         lk = p["look"]
-        fx = x + 0.30 * r * f + lk * 0.18 * r * f
+        fx = x + fx_off * r * f + lk * 0.18 * r * f
         ey = y + 0.05 * r
         sep = 0.40 * r
         ex = [fx - sep * 0.48 * f, fx + sep * 0.52 * f]
@@ -646,10 +828,9 @@ class Rig:
                 rx_ = mw * 1.05; ry_ = 0.10 * r * (1.0 - 0.35 * abs(math.cos(a_)))
                 P_.append((mx + math.cos(a_) * rx_, my + 0.16 * r + math.sin(a_) * ry_ - 0.05 * r * abs(math.cos(a_)) ** 3))
             self._npoly(d, P_, mb, 0.0055)
-        if p["sweat"] > 0:
+        if p["sweat"] > 0 and sweat:
             sx, sy = x - 0.78 * r * f, y + 0.35 * r
             self._npoly(d, [(sx, sy + 0.026), (sx - 0.011, sy), (sx, sy - 0.011), (sx + 0.011, sy)], (160, 215, 255), 0.004)
-        self._nhat(d, c, r, ha, f)
 
     def _nhat(self, d, c, r, ha, f):
         L = self.look

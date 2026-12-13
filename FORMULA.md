@@ -20,6 +20,19 @@ speedy_devv, scroll.engineer, Minute Zero). Structure and style only: never thei
 - Judge an idea type after 20 to 30 videos, not 10. No hit by then (3x the median): change the idea type.
 - Make it ours: our own characters, ideas and voice. Mass-produced look-alike output risks demonetization.
 
+## Second format on trial: "In a world where..." (blocky, Dec 13)
+- Test video: videos/003-lie-shrink (36 s). Tejas picks one format per channel after seeing both; until
+  analytics/decisions.md records that pick, the daily run stays on the explainer format.
+- Script: one strange rule in the first sentence ("In a world where every lie makes you one inch shorter"),
+  one person the rule affects differently, 3 to 4 escalating "how the world adapted" gags, a turn that
+  threatens that person, the rule finally lands on them, a callback button. 30 to 60 s; length = story.
+- Picture: original block-built avatars (rig style "blocky": box head, box torso, one-piece box limbs,
+  3/4 view), bright toy-brick sets (library.block_town, block_house, block_car, block_tree), LIGHTS["toy"]
+  (saturated) or LIGHTS["toy_studio"]. Scale gags by actor size (act(..., size=)).
+- Never: a real game's name, logo, UI, sounds, avatars or maps. Titles never say "Roblox": the video is not
+  that game, so the name would be misleading metadata on YouTube and a trademark problem. Use
+  "In a world where ..." plus #animation or #shorts.
+
 ## Length and voice
 - 61 to 75 s (counts as a Short, qualifies for TikTok's 1-minute payouts). Reference shorts: 31-78 s, median ~60 s.
 - Voice starts on frame 1. No intro, logo, outro or "follow for more". Video ends on the last word.

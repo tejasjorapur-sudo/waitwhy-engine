@@ -370,3 +370,94 @@ def studio(m, col=(30, 46, 92), grid=(52, 74, 140)):
 SETS = dict(harbor_cold=harbor_cold, harbor_hot=harbor_hot, hold=ship_hold, sea=open_sea, street=street, room=room, field=field, studio=studio)
 SHADOWS = dict(harbor_cold=(-8, 1, 2, 22), harbor_hot=(-8, 1, 2, 22), hold=(0, 1, 0, 9), sea=(0, 2, -1, 16), street=(0, 0, 0, 18),
                room=(0, 0, -1, 6), field=(0, 0, -6, 18), studio=(0, 1, -1, 12))
+
+
+# ------------------------------------------------------------------ blocky game-world sets ("In a world where" format)
+BLOCK_COLS = [(226, 64, 56), (52, 120, 222), (250, 196, 46), (70, 178, 92), (240, 132, 40), (150, 90, 200), (240, 240, 236)]
+
+
+def block_house(m, pos, rot=0.0, w=6.0, d=5.0, h=4.0, col=(226, 64, 56), roof=(60, 64, 80), door=(120, 76, 44)):
+    """a toy-brick house facing +z in its own frame: body, stepped flat roof, door, framed windows, studs on top."""
+    X = M(T(*pos), RY(rot))
+    def b(c, s, colr, mat="solid"):
+        m.add(prim_box(*s), colr, mat, M(X, T(*c)))
+    b((0, h / 2, 0), (w, h, d), col)
+    b((0, h + 0.2, 0), (w + 0.6, 0.4, d + 0.6), roof)
+    b((0, h + 0.65, 0), (w - 1.0, 0.5, d - 1.0), tuple(int(v * 0.85) for v in roof))
+    for sx in np.arange(-w / 2 + 0.9, w / 2 - 0.5, 1.2):                     # studs on the roof edge
+        for sz in (-d / 2, d / 2):
+            m.add(prim_cyl(0.22, 0.22, 0.2, 12), roof, "solid", M(X, T(sx, h + 0.5, sz)))
+    b((0, 1.1, d / 2 + 0.05), (1.2, 2.2, 0.12), door)
+    b((0.35, 1.1, d / 2 + 0.13), (0.14, 0.14, 0.06), (250, 210, 80))
+    for wx in (-w / 2 + 1.2, w / 2 - 1.2):
+        b((wx, h * 0.58, d / 2 + 0.04), (1.3, 1.2, 0.1), (250, 250, 246))
+        b((wx, h * 0.58, d / 2 + 0.1), (1.0, 0.9, 0.06), (120, 190, 240), "metal")
+
+
+def block_tree(m, pos, h=3.2, col=(60, 170, 80)):
+    x, y, z = pos
+    m.box((x, y + h * 0.35, z), (0.5, h * 0.7, 0.5), (130, 86, 50), "wood")
+    m.box((x, y + h * 0.85, z), (2.0, 1.4, 2.0), col, "leaf")
+    m.box((x, y + h * 0.85 + 1.0, z), (1.3, 0.9, 1.3), tuple(min(255, int(v * 1.1)) for v in col), "leaf")
+
+
+def block_car(m, pos, rot=0.0, col=(226, 64, 56), convertible=False):
+    """toy car facing +x: body, cabin (or open seats), glass, block wheels."""
+    X = M(T(*pos), RY(rot))
+    def b(c, s, colr, mat="solid"):
+        m.add(prim_box(*s), colr, mat, M(X, T(*c)))
+    b((0, 0.75, 0), (4.2, 0.9, 2.0), col)
+    if convertible:
+        for sz in (-0.5, 0.5):
+            b((-0.7, 1.35, sz), (0.7, 0.5, 0.7), (250, 240, 226))
+            b((-1.0, 1.7, sz), (0.15, 0.7, 0.7), (250, 240, 226))
+        b((0.9, 1.4, 0), (0.06, 0.4, 1.7), (150, 210, 245), "metal")
+    else:
+        b((-0.3, 1.55, 0), (2.2, 0.8, 1.8), tuple(int(v * 0.9) for v in col))
+        b((0.82, 1.55, 0), (0.06, 0.66, 1.6), (150, 210, 245), "metal")
+    for wx in (-1.3, 1.3):
+        for wz in (-1.0, 1.0):
+            b((wx, 0.45, wz), (0.9, 0.9, 0.35), (40, 40, 48))
+            b((wx, 0.45, wz * 1.08), (0.4, 0.4, 0.1), (200, 200, 210), "metal")
+    b((2.12, 0.85, 0.6), (0.08, 0.25, 0.4), (255, 246, 200), "emissive")
+    b((2.12, 0.85, -0.6), (0.08, 0.25, 0.4), (255, 246, 200), "emissive")
+
+
+def block_town(m):
+    """Bright toy-brick town on a checkered green baseplate. Plaza (light tiles) x,z in [-8, 8]; road along x at z = 12;
+    houses ring the plaza at |x| = 14 and z = -14; trees between."""
+    m.box((0, -0.12, 0), (400, 0.2, 400), (86, 170, 72), "leaf")
+    for i in range(-12, 12):
+        for j in range(-12, 12):
+            if (i + j) % 2 == 0:
+                m.box((i * 4 + 2, -0.015, j * 4 + 2), (4, 0.01, 4), (96, 182, 80), "leaf")
+    for i in range(-4, 4):
+        for j in range(-4, 4):
+            c = (226, 222, 210) if (i + j) % 2 == 0 else (206, 202, 192)
+            m.box((i * 2 + 1, 0.0, j * 2 + 1), (2, 0.04, 2), c, "stucco")
+    m.box((0, 0.0, 12), (200, 0.05, 5), (76, 80, 92), "solid")
+    for x in range(-60, 61, 4):
+        m.box((x, 0.03, 12), (2.0, 0.02, 0.25), (250, 210, 70), "solid")
+    k = 0
+    for z in (-10, -3, 4):
+        for side in (-1, 1):
+            block_house(m, (side * 15, 0, z), rot=-side * math.pi / 2, w=6, d=5, h=3.5 + (k % 3) * 1.4,
+                        col=BLOCK_COLS[k % 6], roof=BLOCK_COLS[(k + 3) % 6] if k % 2 else (66, 70, 88))
+            k += 1
+    for x in (-7, 0, 7):
+        block_house(m, (x, 0, -16), rot=0.0, w=6, d=5, h=4 + (k % 3) * 1.2, col=BLOCK_COLS[k % 6], roof=(66, 70, 88))
+        k += 1
+    for x, z in ((-10.5, -14), (10.5, -14), (-11, 8), (11, 8), (-4, -12), (4.5, -12), (-20, 20), (22, 18)):
+        block_tree(m, (x, 0, z), h=3.0 + (abs(x) % 3) * 0.4)
+    for x in (-13.5, -4.5, 4.5, 13.5):                                     # street lamps (kept off the plaza's centre line)
+        m.add(prim_cyl(0.12, 0.12, 3.2, 8), (60, 60, 70), "metal", T(x, 1.6, 9.6))
+        m.box((x, 3.3, 9.6), (0.5, 0.35, 0.5), (255, 236, 170), "emissive")
+    for i in range(8):                                                     # distant blocky hills
+        m.box((-140 + i * 40, 4 + (i % 3) * 3, -120 - (i % 2) * 30), (34, 8 + (i % 3) * 6, 20), (70 + (i % 3) * 10, 150, 80), "leaf")
+    return [m]
+
+# bright, saturated game-world daylight (the global grade mutes sat by 0.8, so this lands near 1.1)
+LIGHTS["toy"] = Light(sun_dir=(0.45, 0.82, 0.55), sun=(1.12, 1.04, 0.92), amb=(0.62, 0.68, 0.88), shade=(0.80, 0.78, 0.98),
+                      sky_top=(0.22, 0.56, 0.98), sky_hor=(0.78, 0.90, 1.0), fog=(0.80, 0.90, 1.0), fog_near=40, fog_far=200,
+                      clouds=0.6, sat=1.38, contrast=1.10, gain=(1.03, 1.02, 1.0), vignette=0.22, bloom=0.30)
+LIGHTS["toy_studio"] = LIGHTS["toy"].copy(sun_dir=(0.2, 0.9, 0.6), fog_near=18, fog_far=60, vignette=0.34)

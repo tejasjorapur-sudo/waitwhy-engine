@@ -18,6 +18,8 @@ waitwhy-engine/
     rig.py              2D character rig (noodle style by default) + action library (idle, walk, run, laugh, point, ...)
     gl3d.py             software-GL renderer (soft light, shadows, AO, bloom, faint edges, depth of field, sky, grade)
     audio3d.py          ambience beds + sound effects, all synthesized
+  adapt/                analytics.py (views from Buffer -> log, medians, hits) + picker.py (topic scoring)
+  analytics/            posts.jsonl, log.jsonl, summary.json, picks.jsonl, decisions.md (committed)
   videos/NNN-slug/      one folder per video: script_data.py, story.py, script.md, outputs
 ```
 
@@ -36,18 +38,36 @@ Every finished video has a folder in `videos/` with its `script.md` (story, true
 Before picking a topic, run `ls videos/` and `grep -h "^# " videos/*/script.md` and pick a story that is
 not there. The next number is one more than the highest `NNN`.
 
-## 1c. Check what is working (hits come in streaks)
+## 1c. Learn from views (every run, before picking a topic)
 
-Before picking a topic, look at how the last posts did, if Buffer returns view counts:
-- Buffer org `6b1d9655eea4e7ad8345938f`: `list_posts` (sent posts) and `get_post` / `get_aggregated_post_metrics`
-  for the last 20 published videos per channel, using the YouTube channel first.
-- Median views = the channel's normal. A post with 3x the median or more is a hit.
-- If one of the last 5 posts was a hit, make this video the same kind of idea (same type of everyday object
-  or same type of underdog trick), with a new story. Note in script.md which hit it follows.
-- With 20 to 30 videos posted and no hit, change the idea type and write the new type in FORMULA.md.
-- If there are no metrics yet (fewer than 5 posts) skip this step. Reading metrics never posts anything.
+The adaptive layer is `adapt/` (code) + `analytics/` (data, committed). Nothing here posts anything.
+1. Read every sent post with metrics: Buffer `list_posts` with organizationId `6b1d9655eea4e7ad8345938f`,
+   `status: ["sent"]`, `includeMetrics: true`, `first: 100` (page with `after` while `hasNextPage`).
+   Save each raw answer to a file, e.g. `/tmp/posts_1.json`.
+2. `python -m adapt.analytics ingest /tmp/posts_*.json` appends views/likes/comments/shares per video and
+   platform to `analytics/log.jsonl` (only posts listed in `analytics/posts.jsonl`, i.e. ours) and writes
+   `analytics/summary.json`: per-platform median of the last 20 videos, hits (3x median or more, once
+   there are 5+ videos), the hit to follow, videos since the last hit, and advice lines.
+3. Streak rule: if a hit is among the last 5 videos, this video uses the same idea type with a new story
+   (the picker gives it +3). After 25 videos of one idea type with no hit, the picker penalises it and
+   logs the switch in `analytics/decisions.md`. Add a line there yourself for any other format change.
+
+## 1d. Research trends and pick the topic
+
+1. Run 3 web searches for this week's hooks: what is trending on YouTube Shorts / TikTok now, the news
+   or anniversaries this week, and the season (holidays, sports events, weather).
+2. Write 4 to 6 candidates to `/tmp/candidates.json` (format in `adapt/picker.py`): title, idea_type
+   (`everyday-object`, `underdog-trick`, or `world-rule` for the "In a world where..." format), format
+   (`explainer` or `world`), trend 0 to 1 with a one-line trend_note naming what you found, and the hook.
+   Every candidate must be a true story (explainer) or an original premise (world), never a copy.
+3. `python -m adapt.picker /tmp/candidates.json` drops repeats of done videos, scores the rest, logs the
+   pick in `analytics/picks.jsonl` and prints a "## Why this topic" block. Paste that block into the
+   video's script.md. Use the top pick unless its facts don't hold up, then take the runner-up.
 
 ## 2. Pick a story
+
+Format: `explainer` by default. Use `world` (the blocky "In a world where..." format, FORMULA.md) only for a
+channel that analytics/decisions.md says Tejas picked it for; example spec videos/003-lie-shrink.
 
 - Our one format: the hidden story behind something you use every day, or a real underdog who beat the
   experts with one hidden trick. No famous, overdone stories. A true, surprising event with a hidden-physics or hidden-logic reason. Check facts on at
@@ -84,8 +104,8 @@ Module-level names the director reads:
 |---|---|
 | `TMP` | scratch folder, e.g. `"/tmp/v003"` |
 | `VOICE` | `dict(voice="am_michael", speed=1.33, gap=0.08)` |
-| `LOOKS` | `{role: archetype}`; archetypes in `library.CAST` (merchant, captain, cook, sailor_red/blue/brown/gold, worker, worker2, local_white/gold/teal, traveler, woman_red/blue/green, scientist, scientist_w, officer, kid, kid2, boss, farmer, runner) or your own `Look(...)` |
-| `SET_BUILDERS` | `{name: fn(mesh)}`; use `library.SETS`: harbor_cold, harbor_hot, hold, sea, street, room, field, studio |
+| `LOOKS` | world format: `Look(..., style="blocky")` for every role (see videos/003-lie-shrink). `{role: archetype}`; archetypes in `library.CAST` (merchant, captain, cook, sailor_red/blue/brown/gold, worker, worker2, local_white/gold/teal, traveler, woman_red/blue/green, scientist, scientist_w, officer, kid, kid2, boss, farmer, runner) or your own `Look(...)` |
+| `SET_BUILDERS` | `{name: fn(mesh)}`; use `library.SETS`: harbor_cold, harbor_hot, hold, sea, street, room, field, studio; for the world format `library.block_town` (plaza at origin, road z=12, houses at |x|=15) plus `block_house`, `block_car`, `block_tree` |
 | `SHADOW` | `{name: (cx, cy, cz, half)}`; copy from `library.SHADOWS` |
 | `signs(key)` | optional, returns a PIL image for number boards/labels (numbers only, no sentences) |
 | `build_shots()` | returns `(shots, end)` |
@@ -163,7 +183,7 @@ Also write `script.md`: the script, what is true and what is dramatized, and sou
 Only the spec and the script go into git. MP4s, PNGs, WAVs, timeline.json and render_info.json are
 ignored by `.gitignore`; never force-add them.
 ```
-git add videos/NNN-slug/story.py videos/NNN-slug/script_data.py videos/NNN-slug/script.md
+git add analytics/ videos/NNN-slug/story.py videos/NNN-slug/script_data.py videos/NNN-slug/script.md
 git commit -m "Video NNN: <topic>"
 git push origin main
 ```
@@ -197,5 +217,8 @@ posted, its media file may be deleted with `git rm` in a later run.
 - Buffer organization "My organization", id 6b1d9655eea4e7ad8345938f; channels YouTube, TikTok, Instagram.
 - Attach the asset by id: `assets: [{ video: { id } }]`.
 - Never publish without Tejas's yes for that post. Prepare drafts only (`saveToDraft`), then ask.
+- After the drafts exist, record them so their views get tracked:
+  `python -m adapt.analytics register NNN-slug youtube <postId> tiktok <postId> instagram <postId> --idea-type <type> --format <explainer|world>`
+  then commit and push `analytics/` (git add analytics && git commit -m "track NNN" && git push).
 - Titles: a few words that state the paradox, one emoji, plus 1 to 2 hashtags in the YouTube title
   (for example `#history #shorts`). Same text on TikTok and Instagram, with the one-line lesson and a question.
