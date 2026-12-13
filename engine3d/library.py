@@ -184,6 +184,12 @@ def harbor_cold(m, ship=True):
     P.sack_pile(m, None, (-12.2, 1.1, 11.5), 6, seed=2)
     P.crate_stack(m, None, (-12.0, 1.1, -20.0), 5, seed=1)
     P.fishing_net(m, None, (-13.4, 1.1, 2.5), rot=math.pi / 2)
+    # Kenney CC0 dressing (skipped when the packs are absent): a fish crate, a bench by the wall, a tea cup on a barrel
+    P.crate(m, None, (-12.3, 1.6, 6.8), 0.9)
+    for k in range(4):
+        P.kprop(m, None, "food-kit/fish", (-12.55 + 0.17 * k, 2.06, 6.65 + 0.1 * (k % 2)), height=0.14, rot=1.5 + 0.3 * k, scale=None)
+    P.kprop(m, None, "furniture-kit/bench", (-13.9, 1.1, -3.5), height=0.55, rot=math.pi / 2, mat="wood", mute=0.7, tint=(150, 115, 85))
+    P.kprop(m, None, "food-kit/bag", (-12.0, 1.1, 21.4), height=0.6, rot=0.4)
     P.flag(m, None, (-14.2, 1.1, -8.0), h=6.0, col=(200, 50, 50), col2=(245, 245, 245))
     for z in (5.0, 9.5, 15):
         P.barrel(m, None, (-11.6, 1.1, z), 1.0)

@@ -56,3 +56,18 @@ Phase 3, needs Tejas:
     loader and recolour them.
 13. Render time: software rendering here runs about 2 fps at 1080p with 4 workers (002: 918 s). Phase 2
     detail will slow it; the daily routine's time budget must allow it.
+
+## Status, Dec 13 (paused before the v4 render)
+
+Built and checked on stills (no full render yet; Tejas asked to move to his Claude Code pipeline):
+- World ink: near-black, ~2.5 px near to ~1.6 px far, silhouettes plus creases over ~35 degrees, characters excluded (gl3d WORLD_INK, INK_NEAR/FAR; WORLD_INK = 0 restores the v3 ink-free world).
+- Shot finishing in director.finish_shots: coverage cuts on long gentle shots (ice video 19 -> 26 shots), creep on holds, push on highlighted words, whip-in roll, alternating dutch, per-frame impact shake, lens blur by distance.
+- Faces: irregular blinks, eye darts, brow flicks.
+- Sound: whoosh on every cut, ticks on highlighted words, Kenney recordings for thud/bag/pry/plop/pop/coin and more (audio3d._KSFX).
+- QA: python -m engine3d.qa videos/NNN (caption-over-head, tiny characters, freezes, black, glitch frames).
+- Materials: brick, stone/cobble, roof tile, vertical wood boards, plus Poly Haven detail maps on brick/wood/plaster/stone (gl3d USE_TEXTURES).
+- Facades: props3d.trim_kit and window (plinth, cornice, sills, hoods, door head and step), arch surrounds on stucco houses.
+- Kenney props: engine3d/kenney.py loads any .glb with no extra libraries (props3d.kprop); used for stall fruit and pots, a fish crate and bench on the Boston quay. City kits are modern, so unused for 1833.
+- Crowds: cached walk cycles in lanes (story CROWDS), culled near the camera and in front of the subject.
+- Sun per shot relative to the camera (story SUN_FOLLOW).
+Not done: persona rewrite of the 002 script, v4 render.

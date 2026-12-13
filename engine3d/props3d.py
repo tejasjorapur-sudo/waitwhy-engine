@@ -2,6 +2,17 @@
 import math
 import numpy as np
 from .gl3d import (Mesh, M, T, S, RX, RY, RZ, prim_box, prim_cyl, prim_sphere, prim_loft, prim_extrude, prim_grid)
+from . import kenney as K
+import os as _os
+HAVE_KENNEY = _os.path.isdir(K.ROOT)
+
+
+def kprop(m, base, name, c, height=None, rot=0.0, scale=None, mat="solid", mute=0.82, tint=None):
+    """place a Kenney CC0 model (assets/kenney/<name>.glb); silently skipped if the packs are absent."""
+    if not HAVE_KENNEY:
+        return False
+    K.add(m, name, xf=X(base, T(*c), RY(rot)), height=height, scale=scale, mat=mat, mute=mute, tint=tint)
+    return True
 
 WOOD = (150, 104, 68)
 WOOD_D = (110, 74, 48)
@@ -414,6 +425,16 @@ def market_stall(m, base, c, rot=0.0, cloth=(230, 120, 40), cloth2=(250, 240, 22
     pal = {"fruit": [(240, 150, 40), (220, 60, 50), (240, 210, 70), (120, 190, 80)],
            "pots": [(190, 100, 60), (160, 80, 50), (210, 140, 90)],
            "cloth": [(200, 60, 90), (60, 120, 200), (240, 190, 60), (90, 170, 120)]}[goods]
+    if HAVE_KENNEY and goods in ("fruit", "pots"):
+        names = (["food-kit/orange", "food-kit/pineapple", "food-kit/banana", "food-kit/coconut", "food-kit/lemon", "food-kit/watermelon",
+                  "food-kit/apple", "food-kit/pear"] if goods == "fruit" else
+                 ["food-kit/pot-stew", "food-kit/tajine", "food-kit/mortar", "food-kit/pot", "food-kit/plate-deep", "food-kit/honey"])
+        hts = {"food-kit/pineapple": 0.42, "food-kit/watermelon": 0.3, "food-kit/banana": 0.16, "food-kit/coconut": 0.24}
+        for k in range(14 if goods == "fruit" else 7):
+            x = -1.0 + 2.0 * (k + rng.uniform(-0.2, 0.2)) / (14 if goods == "fruit" else 7); z = rng.uniform(-0.35, 0.35)
+            nm = names[k % len(names)]
+            kprop(m, b, nm, (x, 0.98, z), height=hts.get(nm, 0.2 if goods == "fruit" else 0.32), rot=rng.uniform(0, 6.28), mute=0.9)
+        return
     for k in range(22 if goods == "fruit" else 8):
         x = rng.uniform(-1.05, 1.05); z = rng.uniform(-0.4, 0.4)
         col = pal[k % len(pal)]

@@ -16,6 +16,7 @@ from engine3d import library as L
 from engine3d.director import (act, cam_keys, orbit, punch, jolt, seq, life, hop, walker, flock, smoke, dust, beam_xf,
                                s0, s1, word, ease, ease_out, clamp, SZ, FONT)
 from script_data import SENTENCES
+from engine3d import director as _D
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = HERE
@@ -30,10 +31,10 @@ LIGHTS = L.LIGHTS
 
 # background people on the quays (cached cycles, culled near the camera and in front of the subject)
 CROWDS = {
-    "boston": lambda g: D.crowd_lane(g, ["dock1", "s2", "loc3", "dock2"], -10.8, -34, -12, 4, seed=1)
-    + D.crowd_lane(g, ["s1", "loc5", "dock1"], -7.9, 12, 34, 3, seed=2),
-    "calcutta": lambda g: D.crowd_lane(g, ["loc1", "loc4", "loc2", "loc6"], -10.6, -34, -12, 4, seed=3)
-    + D.crowd_lane(g, ["loc3", "loc5", "loc4"], -8.0, 12, 34, 3, seed=4),
+    "boston": lambda g: _D.crowd_lane(g, ["dock1", "s2", "loc3", "dock2"], -10.8, -34, -12, 4, seed=1, y=1.1)
+    + _D.crowd_lane(g, ["s1", "loc5", "dock1"], -7.9, 12, 34, 3, seed=2, y=1.1),
+    "calcutta": lambda g: _D.crowd_lane(g, ["loc1", "loc4", "loc2", "loc6"], -10.6, -34, -12, 4, seed=3, y=1.1)
+    + _D.crowd_lane(g, ["loc3", "loc5", "loc4"], -8.0, 12, 34, 3, seed=4, y=1.1),
 }
 SUN_FOLLOW = ("boston", "calcutta")
 

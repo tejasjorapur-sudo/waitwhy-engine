@@ -385,7 +385,7 @@ def crowd_member(who, pos, mode="watch", heading=None, phase=0.0):
     return dict(who=who, pos=tuple(pos), mode=mode, heading=heading, phase=phase)
 
 
-def crowd_lane(g, looks, x, z0, z1, n, speed=1.1, seed=0.0):
+def crowd_lane(g, looks, x, z0, z1, n, speed=1.1, seed=0.0, y=0.0):
     """n people walking up and down a lane at x between z0 and z1 (wrapping at the ends)."""
     out = []
     L_ = z1 - z0
@@ -393,7 +393,7 @@ def crowd_lane(g, looks, x, z0, z1, n, speed=1.1, seed=0.0):
         dirn = 1 if k % 2 == 0 else -1
         off = (_h(k, seed) * L_ + dirn * speed * g) % L_
         z = z0 + off
-        out.append(crowd_member(looks[k % len(looks)], (x + 0.7 * (_h(k, seed + 1) - 0.5), 0.0, z), "walk", (0, 0, dirn), _h(k, seed + 2)))
+        out.append(crowd_member(looks[k % len(looks)], (x + 0.7 * (_h(k, seed + 1) - 0.5), y, z), "walk", (0, 0, dirn), _h(k, seed + 2)))
     return out
 
 
@@ -502,7 +502,7 @@ def render_spec(spec, g):
 # whip-in roll, alternating dutch, per-frame impact shake and lens blur by distance. A shot can opt out with
 # nosplit=True or camfx=False in its dict, and a spec can set its own dof / blur_passes.
 SPLIT_MAX = 3.3
-IMPACT = {"thud", "bag", "pop", "boing", "plop", "pry", "coins", "coin", "scoop"}
+IMPACT = {"thud", "bag", "pop", "boing", "plop", "pry", "coins", "coin", "scoop", "punch"}
 
 
 def _all_words():
@@ -803,7 +803,7 @@ def build_audio(voice, shots, end, out_wav):
     taken = sorted(e[0] for e in events)
     for w in _all_words():
         if w.get("hi") and all(abs(w["t0"] - x) > 0.35 for x in taken):
-            events.append((w["t0"], "pop", 0.22)); taken.append(w["t0"])
+            events.append((w["t0"], "tick", 0.35)); taken.append(w["t0"])
     for t, kind, gain in events:
         if kind in crowd_lines:
             if kind not in cache:

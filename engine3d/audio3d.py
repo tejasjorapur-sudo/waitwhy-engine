@@ -1,4 +1,4 @@
-"""Synthesized ambience + sound effects (no samples, nothing downloaded).
+"""Synthesized ambience + sound effects, plus Kenney CC0 recordings (assets/sfx/kenney) when present.
 Crowd laughs / gasps are built from the local Kokoro voices saying short
 syllables, layered and pitch-shifted, so they are original and license-clean."""
 import hashlib, os
@@ -139,7 +139,46 @@ AMB = dict(harbor=amb_harbor, sea=amb_sea, hold=amb_hold, night=amb_night, city=
 
 
 # ---------------------------------------------------------------- one-shots
+# Kenney CC0 sound packs (assets/sfx/kenney): recorded impacts and UI ticks used in place of the synth
+# versions when present. kind -> (pack, file prefix, gain)
+_KSFX = {
+    "thud": ("impact-sounds", "impactWood_heavy", 1.0), "bag": ("impact-sounds", "impactSoft_heavy", 1.1),
+    "pry": ("impact-sounds", "impactWood_medium", 1.0), "scoop": ("impact-sounds", "impactSoft_medium", 0.9),
+    "plop": ("interface-sounds", "drop", 0.8), "pop": ("interface-sounds", "pluck", 0.7), "tiptoe": ("impact-sounds", "footstep_wood", 0.6),
+    "coin": ("impact-sounds", "impactMetal_light", 0.8), "tick": ("interface-sounds", "tick", 0.7), "step": ("impact-sounds", "footstep_wood", 0.7),
+    "glass": ("impact-sounds", "impactGlass_light", 0.8), "clink": ("impact-sounds", "impactPlate_light", 0.8),
+    "punch": ("impact-sounds", "impactPunch_medium", 1.0), "bell": ("impact-sounds", "impactBell_heavy", 0.6),
+    "click": ("interface-sounds", "click", 0.7), "switch": ("interface-sounds", "switch", 0.7),
+}
+_KROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "sfx", "kenney")
+_KCACHE = {}
+USE_SAMPLES = True
+
+
+def sample(kind, seed=0):
+    """a Kenney recording for kind (variant picked by seed), mono at SR, or None."""
+    if not USE_SAMPLES or kind not in _KSFX:
+        return None
+    pack, pre, gain = _KSFX[kind]
+    import glob
+    files = sorted(glob.glob(os.path.join(_KROOT, pack, pre + "_*.ogg")))
+    if not files:
+        return None
+    f = files[seed % len(files)]
+    if f not in _KCACHE:
+        import soundfile as sf
+        y, sr = sf.read(f, dtype="float32", always_2d=True)
+        y = y.mean(1)
+        n = int(len(y) * SR / sr)
+        y = np.interp(np.linspace(0, len(y) - 1, n), np.arange(len(y)), y).astype("float32")
+        _KCACHE[f] = y / (np.abs(y).max() + 1e-9) * 0.6 * gain
+    return _KCACHE[f]
+
+
 def sfx(kind, seed=0):
+    y = sample(kind, seed)
+    if y is not None:
+        return y
     rng = np.random.default_rng(seed)
     if kind == "whoosh":
         n = int(0.34 * SR); t = np.arange(n) / SR

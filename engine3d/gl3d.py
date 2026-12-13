@@ -8,6 +8,7 @@ atmospheric fog, cartoon sky with clouds, depth of field, grade + vignette.
 that cast and receive shadows.
 """
 import math
+import os
 import numpy as np
 import moderngl
 
@@ -268,6 +269,7 @@ uniform vec3 sun_dir; uniform vec3 sun_col; uniform vec3 amb_col; uniform vec3 s
 uniform sampler2DShadow shadow_map; uniform mat4 light_vp; uniform float shadow_on;
 uniform vec3 cam_pos; uniform vec3 fog_col; uniform float fog_near; uniform float fog_far;
 uniform vec3 pl_pos; uniform vec3 pl_col; uniform float pl_rad; uniform float time; uniform mat4 view; uniform float soft;
+uniform sampler2D tx_brick; uniform sampler2D tx_wood; uniform sampler2D tx_plaster; uniform sampler2D tx_stone; uniform float tex_on;
 in vec3 v_wpos; in vec3 v_nrm; in vec3 v_col; flat in float v_mat; in vec3 v_lpos;
 layout(location=0) out vec4 f_col; layout(location=1) out vec4 f_nd;
 """ + _COMMON + """
@@ -279,6 +281,16 @@ float shadowAt(vec3 wp, vec3 n){
   float s = 0.0; vec2 tx = 1.0/vec2(textureSize(shadow_map,0));
   for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++) s += texture(shadow_map, vec3(c.xy+vec2(i,j)*tx*1.2, c.z-0.0015));
   return s/9.0;
+}
+// photo texture used as painted detail: its variation (divided by its mean colour) modulates our own colour,
+// so the palette stays ours. Planar mapping picked by face direction; walls can turn the image a quarter turn.
+vec3 detail(sampler2D tx, vec3 n, float tile, bool rot){
+  vec3 an = abs(n); vec2 uv;
+  if (an.y > 0.5) uv = v_wpos.xz;
+  else { float hh = an.z > an.x ? v_wpos.x : v_wpos.z; uv = rot ? vec2(v_wpos.y, hh) : vec2(hh, v_wpos.y); }
+  vec3 c = texture(tx, uv/tile).rgb;
+  vec3 m = textureLod(tx, vec2(0.5), 12.0).rgb;
+  return c / max(m, vec3(0.05));
 }
 void main(){
   vec3 n = normalize(v_nrm); if(!gl_FrontFacing) n = -n;
@@ -316,13 +328,13 @@ void main(){
     } else { base *= 0.9 + 0.15*fbm(v_wpos*2.0); }
   }
   if (mat==11){                                       // stone: cobbles on the ground, blocks on walls
-    vec2 q = an.y > 0.5 ? v_wpos.xz/0.5 : vec2(hu/0.7, v_wpos.y/0.38);
-    float row = floor(q.y); q.x += 0.5*mod(row, 2.0);
-    vec2 f2 = fract(q) - 0.5; float id = hash(vec3(floor(q), 11.0));
-    float r = an.y > 0.5 ? length(f2*vec2(1.0, 1.15)) : max(abs(f2.x), abs(f2.y));
-    base *= 0.8 + 0.32*id; base *= 0.9 + 0.16*fbm(v_wpos*5.0);
-    float seam = smoothstep(0.40, 0.50, r + 0.04*noise(v_wpos*8.0));
-    base = mix(base, base*0.35, seam*0.9);
+    vec2 q = an.y > 0.5 ? v_wpos.xz/vec2(0.42, 0.3) : vec2(hu/0.7, v_wpos.y/0.38);
+    float row = floor(q.y); q.x += 0.5*mod(row, 2.0) + 0.15*(hash(vec3(row, 3.0, 11.0))-0.5);
+    vec2 f2 = abs(fract(q) - 0.5); float id = hash(vec3(floor(q), 11.0));
+    float r = max(f2.x, f2.y) + 0.06*noise(v_wpos*9.0);
+    base *= 0.86 + 0.22*id; base *= 0.92 + 0.12*fbm(v_wpos*5.0);
+    float seam = smoothstep(0.43, 0.49, r);
+    base = mix(base, base*0.5, seam*0.75);
   }
   if (mat==12){                                       // roof tiles: rows up the slope, a shadow line under each row
     float row = floor(v_wpos.y/0.2); float tx = hu/0.32 + 0.5*mod(row, 2.0);
@@ -330,6 +342,12 @@ void main(){
     base *= 0.84 + 0.26*hash(vec3(floor(tx), row, 12.0));
     base *= 1.0 - 0.5*smoothstep(0.22, 0.0, fy) - 0.3*smoothstep(0.06, 0.0, min(fx, 1.0-fx));
     base *= 0.92 + 0.12*fbm(v_wpos*4.0);
+  }
+  if (tex_on > 0.5){
+    if (mat==10) base *= mix(vec3(1.0), detail(tx_brick, n, 4.5, false), 0.55);
+    if (mat==4)  base *= mix(vec3(1.0), detail(tx_wood, n, 2.8, an.y < 0.5), 0.5);
+    if (mat==5)  base *= mix(vec3(1.0), detail(tx_plaster, n, 3.0, false), 0.6);
+    if (mat==11) base *= mix(vec3(1.0), detail(tx_stone, n, 3.0, false), 0.5);
   }
   if (mat==3){ float sp = hash(floor(v_wpos*40.0)); base *= 0.8 + 0.4*sp; base *= 0.9+0.2*fbm(v_wpos*6.0); }
   if (mat==5){ base *= 0.9 + 0.18*fbm(v_wpos*0.8 + 3.0); base *= 1.0 - 0.1*smoothstep(0.6,0.9,fbm(v_wpos*3.0)); }
@@ -553,6 +571,7 @@ void main(){
 # World ink (DETAIL_GAP phase 1): near-black lines, ~2.5 px near to ~1.6 px far (half-width at 1080 wide).
 # WORLD_INK = 0 gives back the v3 ink-free world; characters keep their own outlines either way.
 WORLD_INK = 1.0
+USE_TEXTURES = True     # Poly Haven CC0 detail maps in assets/textures/polyhaven (brick, wood, plaster, stone)
 INK_NEAR, INK_FAR = 2.5, 1.6
 INK_COL = (0.03, 0.03, 0.04)
 GRADE_SAT = 0.80
@@ -607,6 +626,16 @@ class Renderer:
         self.ss = ss
         RW, RH = self.RW, self.RH
         self.main = ctx.program(vertex_shader=MAIN_VS, fragment_shader=MAIN_FS)
+        self.tex = {}
+        tdir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "textures", "polyhaven")
+        for key, fn in (("tx_brick", "red_brick"), ("tx_wood", "wood_planks"), ("tx_plaster", "plaster_wall"), ("tx_stone", "concrete_floor")):
+            f = os.path.join(tdir, fn + ".jpg")
+            if os.path.exists(f) and USE_TEXTURES:
+                from PIL import Image as _I
+                im = _I.open(f).convert("RGB").resize((512, 512)).transpose(_I.FLIP_TOP_BOTTOM)
+                tx = ctx.texture(im.size, 3, im.tobytes())
+                tx.build_mipmaps(); tx.filter = (moderngl.LINEAR_MIPMAP_LINEAR, moderngl.LINEAR); tx.anisotropy = 4.0
+                self.tex[key] = tx
         self.shadow = ctx.program(vertex_shader=SHADOW_VS, fragment_shader=SHADOW_FS)
         self.sprite = ctx.program(vertex_shader=SPRITE_VS, fragment_shader=SPRITE_FS)
         self.sprite_sh = ctx.program(vertex_shader=SPRITE_VS, fragment_shader=SPRITE_SHADOW_FS)
@@ -714,6 +743,9 @@ void main(){ vec3 s=vec3(0.0); for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++) s +
                       pl_rad=L.pl_rad, time=t, view=view, vp=vp, soft=L.soft)
         self._set(self.main, **common)
         self.main["shadow_map"] = 1
+        for k_, (key, tx) in enumerate(sorted(self.tex.items())):
+            tx.use(4 + k_); self.main[key] = 4 + k_
+        self._set(self.main, tex_on=1.0 if len(self.tex) == 4 else 0.0)
         for o in objs:
             self._set(self.main, model=o.matrix(t))
             o.vm.render()
