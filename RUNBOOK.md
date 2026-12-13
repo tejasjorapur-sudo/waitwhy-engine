@@ -8,14 +8,15 @@ generation, no OpenArt credits. The engine lives in the private GitHub repo `wai
 waitwhy-engine/
   setup.sh              one-time installs per container
   RUNBOOK.md            this file
-  FORMULA.md            story formula (hook, doubt, escalate, "You see," reveal, button)
+  FORMULA.md            story formula (hook, doubt, escalate, "You see," reveal, button) + the visual look
+  assets/fonts/         Nunito (captions, OFL licence) and Inter
   engine/               voice (Kokoro TTS) + caption timing   (engine/render.py: tts_sentences)
   engine3d/
     director.py         the runner: voice, shots, rendering, captions, audio mix, mux, iPhone copies
     library.py          reusable CAST archetypes, LIGHTS presets, 8 SETS, unit meshes for animated props
     props3d.py          procedural 3D props (ship, warehouse, stucco house, palm, cart, market stall, ...)
-    rig.py              2D character rig + action library (idle, walk, run, laugh, point, shrug, ...)
-    gl3d.py             software-GL toon renderer (shadows, ink lines, depth of field, sky)
+    rig.py              2D character rig (noodle style by default) + action library (idle, walk, run, laugh, point, ...)
+    gl3d.py             software-GL renderer (soft light, shadows, AO, bloom, faint edges, depth of field, sky, grade)
     audio3d.py          ambience beds + sound effects, all synthesized
   videos/NNN-slug/      one folder per video: script_data.py, story.py, script.md, outputs
 ```
@@ -35,14 +36,28 @@ Every finished video has a folder in `videos/` with its `script.md` (story, true
 Before picking a topic, run `ls videos/` and `grep -h "^# " videos/*/script.md` and pick a story that is
 not there. The next number is one more than the highest `NNN`.
 
+## 1c. Check what is working (hits come in streaks)
+
+Before picking a topic, look at how the last posts did, if Buffer returns view counts:
+- Buffer org `6b1d9655eea4e7ad8345938f`: `list_posts` (sent posts) and `get_post` / `get_aggregated_post_metrics`
+  for the last 20 published videos per channel, using the YouTube channel first.
+- Median views = the channel's normal. A post with 3x the median or more is a hit.
+- If one of the last 5 posts was a hit, make this video the same kind of idea (same type of everyday object
+  or same type of underdog trick), with a new story. Note in script.md which hit it follows.
+- With 20 to 30 videos posted and no hit, change the idea type and write the new type in FORMULA.md.
+- If there are no metrics yet (fewer than 5 posts) skip this step. Reading metrics never posts anything.
+
 ## 2. Pick a story
 
-- A true, surprising event with an underdog and a hidden-physics or hidden-logic reason. Check facts on at
+- Our one format: the hidden story behind something you use every day, or a real underdog who beat the
+  experts with one hidden trick. No famous, overdone stories. A true, surprising event with a hidden-physics or hidden-logic reason. Check facts on at
   least two sources; note anything dramatized in script.md.
 - Use the structure in FORMULA.md: hook with a number, setup, doubt, escalate (3 to 5 beats), turn,
   "You see," reveal, button.
 - Copy the structure and style of the genre only. Never reuse anyone's script, footage, characters or audio.
-- **Length: 240 to 260 words.** At the default voice speed (Kokoro speed 1.33, about 3.85 words a second)
+- **Shot 0 is the cold open:** show the payoff image (the craziest visual moment, readable with the sound off)
+  for the first 1.5 to 2.5 s while the hook line plays, then cut back to the start of the story.
+- No padding: every line must move the story. **Length: 240 to 260 words.** At the default voice speed (Kokoro speed 1.33, about 3.85 words a second)
   that lands at 62 to 68 seconds, which keeps TikTok Creator Rewards eligible (over 1 minute).
   Kokoro's speed is not linear: 1.35 jumps to about 4.25 words/s, 1.30 drops to about 3.6. Keep 1.33.
 
@@ -92,11 +107,14 @@ SFX: thud, coins, bag, scoop, zip, sizzle, chalk, plop, tiptoe, puff, pry, pop, 
 slurp, whip, whoosh; crowd: laugh, laugh_c, gasp_c, cheer_c, boo_c, murmur_c.
 
 Acting helpers (director.py):
-- `seq(t, [(t0, pose_fn), ...])` blends actions with overshoot and squash-and-stretch; never hard-switch poses.
-- `life(pose, t, seed)` adds blinks, breathing and eye drift to a single action.
+- `seq(t, [(t0, pose_fn), ...])` blends actions with overshoot, squash-and-stretch and arm follow-through; never hard-switch poses.
+- `life(pose, t, seed)` adds blinks, a breathing bounce, sway, head drift and eye drift to a single action.
 - `walker(t, [(time, (x,y,z)), ...])` / `wact(...)` (in story 002) walks a character along a path, idles when stopped.
 - `hop(t, t0)` returns (height, squash) for jumps; pass `sx`, `sy` to `act` for squash.
-- `act(..., speaks=(g0, g1))` syncs the mouth to the voice loudness.
+- `act(..., speaks=(g0, g1))` syncs the mouth to the voice loudness and nods the head on the syllables.
+- Look options for the noodle style: `tie=(r,g,b)`, `badge=(r,g,b)` (star on the chest), `hat="guard"` (cap with star);
+  `Look(style="classic")` or `rig.STYLE = "classic"` brings back the v2 character look. Prefer 1 to 3 characters
+  framed close (head and shoulders, or waist up) for dialogue; the heads carry the acting.
 - Rig actions: idle, walk, run, laugh, point, shrug, arms_crossed, carry, pry, sneak, cheer, shiver, gasp;
   props: prop_lantern, prop_rod, prop_crowbar, prop_glass, prop_coin, prop_scoop, prop_block.
 
@@ -179,3 +197,5 @@ posted, its media file may be deleted with `git rm` in a later run.
 - Buffer organization "My organization", id 6b1d9655eea4e7ad8345938f; channels YouTube, TikTok, Instagram.
 - Attach the asset by id: `assets: [{ video: { id } }]`.
 - Never publish without Tejas's yes for that post. Prepare drafts only (`saveToDraft`), then ask.
+- Titles: a few words that state the paradox, one emoji, plus 1 to 2 hashtags in the YouTube title
+  (for example `#history #shorts`). Same text on TikTok and Instagram, with the one-line lesson and a question.

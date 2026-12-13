@@ -12,6 +12,8 @@ import math
 from PIL import Image, ImageDraw
 
 INK = (24, 19, 33, 255)
+NOODLE_INK = (38, 22, 44, 255)   # dark plum outline used by the noodle style
+STYLE = "noodle"                 # default drawing style for every Look; "classic" = the v2 tube-limb look
 FOOT_Y = 0.03
 SKIN = [(246, 214, 182), (224, 178, 140), (190, 140, 100), (150, 104, 72), (112, 76, 54)]
 
@@ -23,12 +25,13 @@ def _rad(a):
 class Look:
     def __init__(self, skin=0, top=(60, 120, 70), top2=None, legs=(70, 60, 55), shoes=(45, 35, 30), hat=None,
                  hat_col=(35, 30, 35), beard=None, coat=False, apron=False, stripes=None, width=1.0, hair=(60, 40, 30),
-                 bald=False, buttons=None, scarf=None, height=1.0, hair_style="short", dress=None, glasses=False):
+                 bald=False, buttons=None, scarf=None, height=1.0, hair_style="short", dress=None, glasses=False,
+                 style=None, tie=None, badge=None):
         self.skin = SKIN[skin] if isinstance(skin, int) else skin
         self.__dict__.update(top=top, top2=top2 or tuple(int(c * 0.82) for c in top), legs=legs, shoes=shoes, hat=hat,
                              hat_col=hat_col, beard=beard, coat=coat, apron=apron, stripes=stripes, width=width,
                              hair=hair, bald=bald, buttons=buttons, scarf=scarf, height=height, hair_style=hair_style,
-                             dress=dress, glasses=glasses)
+                             dress=dress, glasses=glasses, style=style, tie=tie, badge=badge)
 
 
 # ------------------------------------------------------------------ poses
@@ -75,7 +78,8 @@ def walk(t, speed=1.0, seed=0.0, **kw):
     ph = t * 2 * math.pi * 1.6 * speed + seed
     s = math.sin(ph)
     p = pose(th_f=28 * s, sh_f=-20 * max(0, -math.cos(ph)) - 5, th_b=-28 * s, sh_b=-20 * max(0, math.cos(ph)) - 5,
-             ua_f=-24 * s, la_f=22, ua_b=24 * s, la_b=22, bob=0.012 * abs(math.cos(ph)), lean=4, blink=blink_at(t, seed))
+             ua_f=-30 * s, la_f=22 + 10 * abs(s), ua_b=30 * s, la_b=22 + 10 * abs(s), bob=0.02 * abs(math.cos(ph)), lean=5,
+             squash=1.0 + 0.045 * math.cos(2 * ph), head=3 * math.sin(2 * ph), blink=blink_at(t, seed))
     p.update(kw); return p
 
 
@@ -190,6 +194,21 @@ class Rig:
         d.polygon(P, fill=col, outline=INK, width=max(2, int(ow * self.S)))
 
     def draw(self, p, facing=1, props=None):
+        style = self.look.style or STYLE
+        img = self._draw_noodle(p, facing, props) if style == "noodle" else self._draw_classic(p, facing, props)
+        sq = p.get("squash", 1.0)
+        if abs(sq - 1.0) > 0.004:
+            # squash and stretch about the feet, keeping volume
+            W0 = self.S
+            nh = max(8, int(W0 * sq)); nw = max(8, int(W0 / math.sqrt(sq)))
+            st = img.resize((nw, nh), Image.BILINEAR)
+            out = Image.new("RGBA", (W0, W0), (0, 0, 0, 0))
+            fy = W0 * (1 - FOOT_Y)
+            out.paste(st, (int((W0 - nw) / 2), int(fy - fy * nh / W0)), st)
+            img = out
+        return img.resize((self.px, self.px), Image.LANCZOS) if self.ss != 1 else img
+
+    def _draw_classic(self, p, facing=1, props=None):
         L = self.look
         img = Image.new("RGBA", (self.S, self.S), (0, 0, 0, 0))
         d = ImageDraw.Draw(img)
@@ -293,8 +312,372 @@ class Rig:
         self._hand(d, ef_e, ef_g, f, p.get("hand_f"), props, "f")
         if props and "both" in props:
             props["both"](self, d, ef_e, eb_e, f)
-        out = img.resize((self.px, self.px), Image.LANCZOS) if self.ss != 1 else img
-        return out
+        return img
+
+    # ============================================================== noodle style
+    # Big round pale-shaded head with a thick plum outline, small bean torso, thin noodle
+    # limbs that bend in one smooth curve, dot hands, small rounded feet.
+    def _noodle_line(self, d, a, j, e, w, col, ow=0.0065):
+        """smooth limb through root a, joint j, end e (quadratic curve that passes through j)."""
+        cx = 2 * j[0] - (a[0] + e[0]) / 2; cy = 2 * j[1] - (a[1] + e[1]) / 2
+        pts = []
+        for k in range(17):
+            u = k / 16
+            x = (1 - u) ** 2 * a[0] + 2 * (1 - u) * u * cx + u * u * e[0]
+            y = (1 - u) ** 2 * a[1] + 2 * (1 - u) * u * cy + u * u * e[1]
+            pts.append(self.P(x, y))
+        for width, c in ((w + 2 * ow, NOODLE_INK), (w, col)):
+            W_ = max(2, int(width * self.S))
+            d.line(pts, fill=c, width=W_, joint="curve")
+            for x, y in (pts[0], pts[-1]):
+                r = W_ / 2
+                d.ellipse([x - r, y - r, x + r, y + r], fill=c)
+
+    def _ncirc(self, d, c, r, col, ow=0.0075):
+        x, y = self.P(*c); R = r * self.S; O = ow * self.S
+        if ow > 0:
+            d.ellipse([x - R - O, y - R - O, x + R + O, y + R + O], fill=NOODLE_INK)
+        d.ellipse([x - R, y - R, x + R, y + R], fill=col)
+
+    def _npoly(self, d, pts, col, ow=0.0075):
+        P = [self.P(*p) for p in pts]
+        d.polygon(P, fill=col)
+        if ow > 0:
+            d.line(P + [P[0]], fill=NOODLE_INK, width=max(2, int(ow * self.S)), joint="curve")
+
+    def _draw_noodle(self, p, facing=1, props=None):
+        L = self.look
+        img = Image.new("RGBA", (self.S, self.S), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        f = facing
+        h = L.height
+        wid = L.width
+        hip = (p["shake"], FOOT_Y + 0.222 * h - p["crouch"] + p["bob"])
+        lean = _rad(p["lean"]) * f
+        tl = 0.19 * h
+
+        def rot(v, a):
+            return (v[0] * math.cos(a) + v[1] * math.sin(a), -v[0] * math.sin(a) + v[1] * math.cos(a))
+
+        def tp(x, y):
+            v = rot((x, y), lean)
+            return (hip[0] + v[0], hip[1] + v[1])
+        neck = tp(0, tl)
+        shoulder = tp(0, tl * 0.80)
+
+        def limb(root, a1, a2, l1, l2, base_ang):
+            g1 = _rad(a1) * f + base_ang
+            j = (root[0] + math.sin(g1) * l1, root[1] - math.cos(g1) * l1)
+            g2 = g1 + _rad(a2) * f
+            e = (j[0] + math.sin(g2) * l2, j[1] - math.cos(g2) * l2)
+            return j, e, g2
+        legL = 0.109 * h
+        armL = 0.092 * h
+        LEG_W = 0.017 * (0.9 + 0.15 * wid)
+        ARM_W = 0.0135 * (0.9 + 0.15 * wid)
+        dark = lambda c, k=0.82: tuple(int(v * k) for v in c)
+        sleeve = L.top2 if L.coat else L.top
+        # back leg, back arm
+        hb = (hip[0] - 0.03 * f * wid, hip[1])
+        kb, fb, _ = limb(hb, p["th_b"], p["sh_b"], legL, legL, 0)
+        self._noodle_line(d, hb, kb, fb, LEG_W, dark(L.legs))
+        self._nfoot(d, fb, f, dark(L.shoes))
+        sb = (shoulder[0] - 0.040 * f * wid, shoulder[1])
+        eb_j, eb_e, eb_g = limb(sb, p["ua_b"], p["la_b"], armL, armL, lean)
+        self._noodle_line(d, sb, eb_j, eb_e, ARM_W, dark(sleeve))
+        self._nhand(d, eb_e, eb_g, f, p.get("hand_b"), props, "b")
+        # front leg
+        hf = (hip[0] + 0.03 * f * wid, hip[1])
+        kf, ff, _ = limb(hf, p["th_f"], p["sh_f"], legL, legL, 0)
+        self._noodle_line(d, hf, kf, ff, LEG_W, L.legs)
+        self._nfoot(d, ff, f, L.shoes)
+        # torso: a bean, wider at the hips
+        rx = 0.072 * wid; ry = tl * 0.58; cy = tl * 0.44
+        bean = []
+        for k in range(36):
+            a = 2 * math.pi * k / 36
+            sx = math.cos(a); sy = math.sin(a)
+            wmul = 1.0 + 0.16 * max(0.0, -sy) - 0.10 * max(0.0, sy)
+            bean.append(tp(rx * sx * wmul + 0.006 * f * sy, cy + ry * sy))
+        if L.coat:
+            # coat tails flare below the hips
+            bean = bean[:18] + [tp(rx * 1.25, -0.035 * h), tp(-rx * 1.25, -0.035 * h)] + bean[18:] if False else bean
+        self._shaded_poly(img, bean, L.top, f)
+        d = ImageDraw.Draw(img)
+        if L.dress:
+            sk = [tp(-rx * 0.95, cy - ry * 0.55), tp(rx * 0.95, cy - ry * 0.55), tp(rx * 1.6, -0.075 * h), tp(-rx * 1.6, -0.075 * h)]
+            self._shaded_poly(img, sk, L.dress, f); d = ImageDraw.Draw(img)
+        if L.stripes:
+            m = Image.new("L", img.size, 0)
+            ImageDraw.Draw(m).polygon([self.P(*q) for q in bean], fill=255)
+            st = Image.new("RGBA", img.size, (0, 0, 0, 0)); sd = ImageDraw.Draw(st)
+            for k in range(-3, 9):
+                y0 = hip[1] + k * 0.026
+                a_, b_ = self.P(-0.3, y0), self.P(0.3, y0 + 0.011)
+                sd.rectangle([a_[0], b_[1], b_[0], a_[1]], fill=L.stripes + (255,))
+            img.paste(st, (0, 0), Image.composite(st, Image.new("RGBA", img.size, (0, 0, 0, 0)), m).split()[3])
+            d = ImageDraw.Draw(img)
+        if L.apron:
+            self._npoly(d, [tp(-rx * 0.7, cy + ry * 0.45), tp(rx * 0.7, cy + ry * 0.45), tp(rx * 0.95, -0.02 * h), tp(-rx * 0.95, -0.02 * h)],
+                        (250, 250, 245), 0.0055)
+        if L.coat:
+            d.line([self.P(*tp(0.012 * f, tl * 0.98)), self.P(*tp(0.02 * f, cy - ry * 0.95))], fill=NOODLE_INK, width=int(0.0055 * self.S))
+            lap = L.scarf if L.scarf is not None else L.top2
+            self._npoly(d, [tp(-0.022 * f, tl * 0.99), tp(0.034 * f, tl * 0.99), tp(0.012 * f, tl * 0.58)], lap, 0.005)
+        if L.tie:
+            self._npoly(d, [tp(0.010 * f, tl * 0.97), tp(0.024 * f, tl * 0.97), tp(0.026 * f, tl * 0.40), tp(0.017 * f, tl * 0.30), tp(0.008 * f, tl * 0.40)], L.tie, 0.004)
+        if L.buttons:
+            for k in range(3):
+                self._ncirc(d, tp(0.032 * f, tl * (0.78 - 0.2 * k)), 0.0055, L.buttons, 0.0025)
+        if L.badge:
+            self._star(d, tp(-0.022 * f, tl * 0.70), 0.016, L.badge)
+        if L.scarf and not L.coat:
+            self._npoly(d, [tp(-rx * 0.75, tl * 1.02), tp(rx * 0.75, tl * 1.02), tp(rx * 0.55, tl * 0.84), tp(-rx * 0.55, tl * 0.84)], L.scarf, 0.005)
+        # outline the bean last so overlays sit inside it
+        P = [self.P(*q) for q in bean]
+        d.line(P + [P[0]], fill=NOODLE_INK, width=int(0.0075 * self.S), joint="curve")
+        # head
+        hr = 0.14 * (0.9 + 0.1 * h)
+        ha = lean + _rad(p["head"]) * f
+        hv = rot((0, hr * 0.90), ha)
+        hc = (neck[0] + hv[0], neck[1] + hv[1])
+        self._nhead(img, hc, hr, ha, f, p)
+        d = ImageDraw.Draw(img)
+        # front arm on top
+        sf = (shoulder[0] + 0.040 * f * wid, shoulder[1])
+        ef_j, ef_e, ef_g = limb(sf, p["ua_f"], p["la_f"], armL, armL, lean)
+        self._noodle_line(d, sf, ef_j, ef_e, ARM_W, sleeve)
+        self._nhand(d, ef_e, ef_g, f, p.get("hand_f"), props, "f")
+        if props and "both" in props:
+            props["both"](self, d, ef_e, eb_e, f)
+        return img
+
+    def _shaded_poly(self, img, pts, col, f):
+        """fill a shape with a soft lit-from-front gradient (form shading) and no outline."""
+        m = Image.new("L", img.size, 0)
+        ImageDraw.Draw(m).polygon([self.P(*q) for q in pts], fill=255)
+        bb = m.getbbox()
+        if not bb:
+            return
+        x0, y0, x1, y1 = bb
+        lay = Image.new("RGBA", img.size, (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
+        cx = (x0 + x1) / 2; cy = (y0 + y1) / 2; rw = (x1 - x0) / 2; rh = (y1 - y0) / 2
+        n = 18
+        for k in range(n + 1):
+            u = k / n
+            kk = 0.80 + 0.26 * u
+            c = tuple(min(255, int(v * kk)) for v in col) + (255,)
+            sx = cx + f * rw * 0.35 * u; sy = cy - rh * 0.25 * u
+            ww = rw * (1.6 - 1.15 * u); hh = rh * (1.6 - 1.15 * u)
+            ld.ellipse([sx - ww, sy - hh, sx + ww, sy + hh], fill=c)
+        img.paste(lay, (0, 0), m)
+
+    def _star(self, d, c, r, col):
+        pts = []
+        for k in range(10):
+            a = math.pi / 2 + k * math.pi / 5
+            rr = r if k % 2 == 0 else r * 0.45
+            pts.append((c[0] + math.cos(a) * rr, c[1] + math.sin(a) * rr))
+        self._npoly(d, pts, col, 0.003)
+
+    def _nfoot(self, d, pt, f, col):
+        x, y = pt
+        a = self.P(x - 0.016 + 0.012 * f, y + 0.013); b = self.P(x + 0.016 + 0.012 * f, y - 0.006)
+        o = 0.006 * self.S
+        d.ellipse([min(a[0], b[0]) - o, a[1] - o, max(a[0], b[0]) + o, b[1] + o], fill=NOODLE_INK)
+        d.ellipse([min(a[0], b[0]), a[1], max(a[0], b[0]), b[1]], fill=col)
+
+    def _nhand(self, d, pt, g, f, kind, props, which):
+        if props and which in props:
+            props[which](self, d, pt, g, f)
+        if kind == "point":
+            tip = (pt[0] + math.sin(g) * 0.03, pt[1] - math.cos(g) * 0.03)
+            self._noodle_line(d, pt, ((pt[0] + tip[0]) / 2, (pt[1] + tip[1]) / 2), tip, 0.006, NOODLE_INK[:3], 0)
+        self._ncirc(d, pt, 0.0135, (46, 32, 52), 0.0)
+
+    def _nhead(self, img, c, r, ha, f, p):
+        L = self.look
+        d = ImageDraw.Draw(img)
+        x, y = c
+        S = self.S
+        skin = L.skin
+        if not L.bald and L.hair_style == "long":
+            self._npoly(d, [(x - r * 1.02, y + r * 0.1), (x + r * 1.02, y + r * 0.1), (x + r * 1.08 - 0.02 * f, y - r * 1.25),
+                            (x - r * 1.08 - 0.02 * f, y - r * 1.25)], L.hair, 0.0075)
+        if not L.bald and L.hair_style == "bun":
+            self._ncirc(d, (x - 0.62 * r * f, y + 0.78 * r), r * 0.36, L.hair)
+        # outline, then a soft radial gradient: lit toward front-top, shaded toward back-bottom
+        ow = 0.0095
+        X, Y = self.P(x, y); R = r * S; O = ow * S
+        d.ellipse([X - R - O, Y - R - O, X + R + O, Y + R + O], fill=NOODLE_INK)
+        sh = tuple(int(v * 0.80) for v in skin)
+        hi = tuple(min(255, int(v * 1.06) + 6) for v in skin)
+        n = 26
+        for k in range(n + 1):
+            u = k / n
+            uu = u ** 0.8
+            col = tuple(int(a + (b - a) * uu) for a, b in zip(sh, hi))
+            rr = R * (1 - 0.62 * u)
+            cx = X + f * R * 0.26 * u; cy = Y - R * 0.30 * u
+            d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], fill=col)
+        # hair cap (side part)
+        if not L.bald and L.hat not in ("toque", "guard", "captain", "beanie", "top"):
+            P = []
+            for k in range(18):
+                a = math.pi * (0.06 + 0.88 * k / 17)
+                P.append((x + math.cos(a) * r * 1.03 * -f, y + math.sin(a) * r * 1.03 + 0.002))
+            P += [(x + r * 0.62 * f, y + r * 0.58), (x + r * 0.15 * f, y + r * 0.42), (x - r * 0.35 * f, y + r * 0.55)]
+            self._npoly(d, P, L.hair, 0.0075)
+            # a light sheen stroke
+            a_ = self.P(x - r * 0.55 * f, y + r * 0.92); b_ = self.P(x - r * 0.05 * f, y + r * 0.98)
+            d.line([a_, b_], fill=tuple(min(255, int(v * 1.35) + 20) for v in L.hair), width=int(0.006 * S))
+        # face
+        lk = p["look"]
+        fx = x + 0.30 * r * f + lk * 0.18 * r * f
+        ey = y + 0.05 * r
+        sep = 0.40 * r
+        ex = [fx - sep * 0.48 * f, fx + sep * 0.52 * f]
+        er = 0.095 * r
+        eyes = p["eyes"]
+        ink = NOODLE_INK
+        lw = max(2, int(0.0072 * S))
+        for cx in ex:
+            if p["blink"] > 0.5 and eyes in ("dot", "wide", "smug"):
+                a = self.P(cx - er * 1.2, ey + er * 0.1); b = self.P(cx + er * 1.2, ey - er * 1.0)
+                d.arc([a[0], a[1], b[0], b[1]], 20, 160, fill=ink, width=lw)
+            elif eyes == "happy" or p["face"] == "laugh":
+                a = self.P(cx - er * 1.5, ey + er * 1.3); b = self.P(cx + er * 1.5, ey - er * 1.3)
+                d.arc([a[0], a[1], b[0], b[1]], 200, 340, fill=ink, width=lw)
+            elif eyes == "wide":
+                self._ncirc(d, (cx, ey + er * 0.4), er * 2.1, (255, 255, 255), 0.0045)
+                self._ncirc(d, (cx + 0.004 * f, ey + er * 0.3), er * 0.85, ink[:3], 0)
+            elif eyes == "smug":
+                self._ncirc(d, (cx, ey - er * 0.1), er * 1.05, ink[:3], 0)
+                a = self.P(cx - er * 1.5, ey + er * 1.4); b = self.P(cx + er * 1.5, ey + er * 0.0)
+                skc = tuple(int(v * 0.97) for v in skin)
+                d.rectangle([a[0], a[1], b[0], b[1]], fill=skc)
+                d.line([self.P(cx - er * 1.6, ey + er * 0.05), self.P(cx + er * 1.6, ey - er * 0.05)], fill=ink, width=lw)
+            else:
+                self._ncirc(d, (cx, ey), er, ink[:3], 0)
+                self._ncirc(d, (cx + er * 0.3 * f, ey + er * 0.35), er * 0.28, (255, 255, 255), 0)
+        if L.glasses:
+            for cx in ex:
+                X_, Y_ = self.P(cx, ey); R_ = er * 2.5 * S
+                d.ellipse([X_ - R_, Y_ - R_, X_ + R_, Y_ + R_], outline=ink, width=lw)
+            d.line([self.P(ex[0] + er * 2.5 * (1 if ex[0] < ex[1] else -1), ey), self.P(ex[1] - er * 2.5 * (1 if ex[0] < ex[1] else -1), ey)], fill=ink, width=lw)
+        # thick angled brows
+        b = p["brows"]
+        bw = max(3, int(0.0105 * S))
+        for k, cx in enumerate(ex):
+            inner = 1 if (k == 1) == (f > 0) else -1
+            by = ey + er * 3.0 + b * 0.010
+            lift_in = -b * 0.012 if b < 0 else b * 0.004
+            lift_out = b * 0.010 if b > 0 else 0.0
+            pa = (cx - er * 1.9 * inner * -1, by + lift_out) if False else None
+            a_ = (cx - er * 1.9, by + (lift_in if inner < 0 else lift_out))
+            b_ = (cx + er * 1.9, by + (lift_in if inner > 0 else lift_out))
+            if b < 0:
+                if inner > 0:
+                    b_ = (b_[0], b_[1] + b * 0.018)
+                else:
+                    a_ = (a_[0], a_[1] + b * 0.018)
+            d.line([self.P(*a_), self.P(*b_)], fill=ink, width=bw)
+            for q in (a_, b_):
+                X_, Y_ = self.P(*q); rr = bw / 2
+                d.ellipse([X_ - rr, Y_ - rr, X_ + rr, Y_ + rr], fill=ink)
+        if p["blush"] > 0:
+            for cx in ex:
+                X_, Y_ = self.P(cx + 0.006 * f, ey - er * 2.6); rr = er * 1.6 * S
+                d.ellipse([X_ - rr, Y_ - rr * 0.7, X_ + rr, Y_ + rr * 0.7], fill=(244, 156, 160))
+        # mouth
+        mx = fx + 0.03 * r * f
+        my = y - 0.36 * r
+        mw = 0.32 * r
+        face = p["face"]
+        op = max(p["mouth_open"], p["talk"])
+        MOUTH = (110, 30, 44)
+        if L.beard and sum(L.beard) > 600:  # white beard: add a chin tuft
+            P_ = [(mx + math.cos(a_) * mw * 1.05, my - 0.30 * r + math.sin(a_) * 0.42 * r) for a_ in [math.pi * (1.0 + k / 14) for k in range(15)]]
+            self._npoly(d, P_, L.beard, 0.0055)
+        if face in ("laugh", "grin") or op > 0.12:
+            if face in ("laugh", "grin"):
+                hgt = 0.34 * r if face == "laugh" else 0.26 * r
+                w2 = mw * 1.25
+            else:
+                hgt = 0.05 * r + 0.24 * r * op
+                w2 = mw * (0.55 if face == "o" else 0.85) * p.get("mouth_w", 1.0)
+            a = self.P(mx - w2, my + 0.06 * r + hgt * 0.15); b2 = self.P(mx + w2, my - hgt)
+            box = [a[0], a[1] - (b2[1] - a[1]), b2[0], b2[1]]
+            if face in ("laugh", "grin") or op > 0.5:
+                d.chord(box, 0, 180, fill=MOUTH, outline=ink, width=lw)
+                # top teeth band
+                tw = (b2[0] - a[0]) * 0.86; tx = (a[0] + b2[0]) / 2; th = (b2[1] - a[1]) * 0.30
+                d.rectangle([tx - tw / 2, a[1] + lw * 0.6, tx + tw / 2, a[1] + lw * 0.6 + th], fill=(255, 255, 255))
+                if face == "laugh":
+                    tg = self.P(mx, my - hgt * 0.78)
+                    d.ellipse([tg[0] - w2 * S * 0.45, tg[1] - th * 0.6, tg[0] + w2 * S * 0.45, tg[1] + th * 0.9], fill=(220, 100, 110))
+                d.chord(box, 0, 180, outline=ink, width=lw)
+            else:
+                d.ellipse([a[0], a[1], b2[0], b2[1]], fill=MOUTH, outline=ink, width=lw)
+        elif face == "smile":
+            a, b2 = self.P(mx - mw, my + 0.14 * r), self.P(mx + mw, my - 0.14 * r)
+            d.arc([a[0], a[1], b2[0], b2[1]], 15, 165, fill=ink, width=bw)
+        elif face == "smirk":
+            a, b2 = self.P(mx - mw, my + 0.12 * r), self.P(mx + mw, my - 0.12 * r)
+            d.arc([a[0], a[1], b2[0], b2[1]], 5 if f > 0 else 95, 85 if f > 0 else 175, fill=ink, width=bw)
+            d.line([self.P(mx - mw * 0.9 * f, my + 0.01 * r), self.P(mx, my - 0.01 * r)], fill=ink, width=bw)
+        elif face == "frown":
+            a, b2 = self.P(mx - mw * 0.8, my), self.P(mx + mw * 0.8, my - 0.24 * r)
+            d.arc([a[0], a[1], b2[0], b2[1]], 200, 340, fill=ink, width=bw)
+        elif face == "grit":
+            a, b2 = self.P(mx - mw * 0.9, my + 0.08 * r), self.P(mx + mw * 0.9, my - 0.08 * r)
+            d.rounded_rectangle([a[0], a[1], b2[0], b2[1]], radius=int(0.02 * r * S), fill=(255, 255, 255), outline=ink, width=lw)
+            d.line([self.P(mx - mw * 0.9, my), self.P(mx + mw * 0.9, my)], fill=ink, width=max(2, lw // 2))
+        elif face == "o":
+            self._ncirc(d, (mx, my), 0.08 * r, MOUTH, 0.005)
+        else:
+            d.line([self.P(mx - mw * 0.6, my), self.P(mx + mw * 0.6, my)], fill=ink, width=bw)
+        if L.beard:
+            mb = L.beard
+            # mustache: one wide soft blob under the nose, curled at the ends
+            P_ = []
+            for k in range(24):
+                a_ = 2 * math.pi * k / 24
+                rx_ = mw * 1.05; ry_ = 0.10 * r * (1.0 - 0.35 * abs(math.cos(a_)))
+                P_.append((mx + math.cos(a_) * rx_, my + 0.16 * r + math.sin(a_) * ry_ - 0.05 * r * abs(math.cos(a_)) ** 3))
+            self._npoly(d, P_, mb, 0.0055)
+        if p["sweat"] > 0:
+            sx, sy = x - 0.78 * r * f, y + 0.35 * r
+            self._npoly(d, [(sx, sy + 0.026), (sx - 0.011, sy), (sx, sy - 0.011), (sx + 0.011, sy)], (160, 215, 255), 0.004)
+        self._nhat(d, c, r, ha, f)
+
+    def _nhat(self, d, c, r, ha, f):
+        L = self.look
+        x, y = c
+        hc = L.hat_col
+        lite = tuple(min(255, int(v * 1.25) + 18) for v in hc)
+        if L.hat in ("guard", "captain"):
+            # dome cap + brim + gold star badge
+            P = [(x + math.cos(a) * r * 1.0, y + 0.52 * r + math.sin(a) * r * 0.66) for a in [math.pi * k / 16 for k in range(17)]]
+            self._npoly(d, P, hc, 0.0075)
+            X_, Y_ = self.P(x - 0.25 * r * f, y + 0.95 * r)
+            d.ellipse([X_ - 0.09 * r * self.S, Y_ - 0.05 * r * self.S, X_ + 0.25 * r * self.S, Y_ + 0.05 * r * self.S], fill=lite)
+            self._npoly(d, [(x - r * 1.02, y + r * 0.46), (x + r * 1.02, y + r * 0.46), (x + r * 1.02, y + r * 0.60), (x - r * 1.02, y + r * 0.60)],
+                        tuple(int(v * 0.7) for v in hc), 0.0065)
+            self._npoly(d, [(x + r * 0.1 * f, y + r * 0.50), (x + r * 1.32 * f, y + r * 0.36), (x + r * 1.28 * f, y + r * 0.50), (x + r * 0.2 * f, y + r * 0.60)],
+                        (28, 26, 34), 0.006)
+            if L.beard is None or L.hat == "guard":
+                self._star(d, (x + 0.2 * r * f, y + 0.84 * r), 0.15 * r, (238, 196, 74))
+            else:
+                self._ncirc(d, (x + 0.2 * r * f, y + 0.84 * r), 0.12 * r, (238, 196, 74), 0.004)
+        elif L.hat == "beanie":
+            P = [(x + math.cos(a) * r * 1.05, y + 0.2 * r + math.sin(a) * r * 0.92) for a in [math.pi * k / 16 for k in range(17)]]
+            self._npoly(d, P, hc, 0.0075)
+            self._npoly(d, [(x - r * 1.07, y + r * 0.14), (x + r * 1.07, y + r * 0.14), (x + r * 1.07, y + r * 0.38), (x - r * 1.07, y + r * 0.38)],
+                        tuple(int(v * 0.8) for v in hc), 0.0065)
+            self._ncirc(d, (x, y + r * 1.15), r * 0.18, tuple(int(v * 0.8) for v in hc), 0.0055)
+        else:
+            self._hat_classic(d, c, r, ha, f)
 
     def _shoe(self, d, pt, f, col):
         x, y = pt
@@ -427,6 +810,9 @@ class Rig:
             sx, sy = x - 0.75 * r * f, y + 0.4 * r
             self._poly(d, [(sx, sy + 0.03), (sx - 0.012, sy), (sx, sy - 0.012), (sx + 0.012, sy)], (150, 210, 255), 0.005)
         self._hat(d, c, r, ha, f)
+
+    def _hat_classic(self, d, c, r, ha, f):
+        return self._hat(d, c, r, ha, f)
 
     def _hat(self, d, c, r, ha, f):
         L = self.look

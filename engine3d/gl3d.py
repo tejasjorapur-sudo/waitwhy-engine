@@ -267,7 +267,7 @@ MAIN_FS = """#version 330
 uniform vec3 sun_dir; uniform vec3 sun_col; uniform vec3 amb_col; uniform vec3 shade_col;
 uniform sampler2DShadow shadow_map; uniform mat4 light_vp; uniform float shadow_on;
 uniform vec3 cam_pos; uniform vec3 fog_col; uniform float fog_near; uniform float fog_far;
-uniform vec3 pl_pos; uniform vec3 pl_col; uniform float pl_rad; uniform float time; uniform mat4 view;
+uniform vec3 pl_pos; uniform vec3 pl_col; uniform float pl_rad; uniform float time; uniform mat4 view; uniform float soft;
 in vec3 v_wpos; in vec3 v_nrm; in vec3 v_col; flat in float v_mat; in vec3 v_lpos;
 layout(location=0) out vec4 f_col; layout(location=1) out vec4 f_nd;
 """ + _COMMON + """
@@ -311,16 +311,20 @@ void main(){
 
   float ndl = dot(n, sun_dir);
   float sh = shadowAt(v_wpos, n);
-  float lit = smoothstep(-0.02, 0.10, ndl) * sh;
+  float lit_t = smoothstep(-0.02, 0.10, ndl);
+  float lit_s = smoothstep(-0.35, 0.75, ndl);
+  float lit = mix(lit_t, lit_s, soft) * sh;
   vec3 shade = mix(amb_col * shade_col, sun_col, lit);
   shade *= mix(0.92, 1.05, smoothstep(0.25, 0.85, ndl) * lit);
+  // soft mode: sky fill from above, so faces turned up read lighter (cheap hemisphere light)
+  shade += soft * amb_col * 0.18 * (0.5 + 0.5*n.y);
   vec3 col = base * shade;
   // point light (lantern)
   if (pl_rad > 0.0){
     vec3 L = pl_pos - v_wpos; float d = length(L); L /= d;
     float att = clamp(1.0 - d/pl_rad, 0.0, 1.0); att *= att;
     float pl = smoothstep(0.0, 0.15, dot(n,L)) * att;
-    pl = floor(pl*4.0+0.5)/4.0*0.75 + pl*0.25;
+    pl = mix(floor(pl*4.0+0.5)/4.0*0.75 + pl*0.25, pl, soft);
     col += base * pl_col * pl;
   }
   // toon spec + rim
@@ -426,7 +430,7 @@ void main(){
 
 INK_FS = """#version 330
 uniform sampler2D col_tex; uniform sampler2D nd_tex; uniform vec2 px; uniform float line_w; uniform vec3 ink;
-uniform float fog_far;
+uniform float fog_far; uniform float ink_amt;
 in vec2 uv; out vec4 f;
 void main(){
   vec4 c = texture(col_tex, uv);
@@ -445,7 +449,7 @@ void main(){
     e = max(e, max(de, ne*step(d, 400.0)));
   }
   float fade = 1.0 - 0.75*smoothstep(fog_far*0.35, fog_far*1.2, min(d, 1e4));
-  f = vec4(mix(c.rgb, ink, e*fade*0.92), 1.0);
+  f = vec4(mix(c.rgb, ink, e*fade*ink_amt), 1.0);
 }
 """
 
@@ -462,7 +466,7 @@ void main(){
 FINAL_FS = """#version 330
 uniform sampler2D sharp; uniform sampler2D blur; uniform sampler2D nd_tex;
 uniform float focus; uniform float dof; uniform vec3 lift; uniform vec3 gain; uniform float sat; uniform float contrast;
-uniform float vignette; uniform float time; uniform vec2 res; uniform float flash;
+uniform float vignette; uniform float time; uniform vec2 res; uniform float flash; uniform float ao; uniform float bloom;
 in vec2 uv; out vec4 f;
 """ + _COMMON + """
 void main(){
@@ -472,6 +476,22 @@ void main(){
   float coc = min(clamp(abs(d - focus) / (focus*dof + 0.001) - 0.2, 0.0, 1.0), 0.8);
   // also blur the neighbourhood of near-blurred pixels a little for softer fg edges
   vec3 c = mix(s, b, smoothstep(0.0, 1.0, coc));
+  // screen-space ambient occlusion from the depth buffer: darken creases and contact areas
+  if (ao > 0.0 && d < 400.0){
+    float occ = 0.0; float rr = 0.018 / max(d*0.25, 0.4);
+    for (int k=0;k<12;k++){
+      float a = float(k)*2.39996 + hash(vec3(gl_FragCoord.xy,1.0))*6.28;
+      float rad = rr*(0.35+0.65*fract(float(k)*0.618));
+      vec2 o = vec2(cos(a), sin(a)*res.x/res.y)*rad;
+      float q = texture(nd_tex, uv+o).a;
+      float dd = d - q;
+      occ += smoothstep(0.02, 0.25, dd) * (1.0 - smoothstep(0.6, 1.6, dd));
+    }
+    c *= 1.0 - ao*0.55*(occ/12.0);
+  }
+  // bloom: bright areas glow
+  vec3 bb = max(b - 0.80, 0.0);
+  c += bb * bloom * 2.2;
   // grade
   c = c*gain + lift*(1.0-c);
   float l = dot(c, vec3(0.299,0.587,0.114));
@@ -486,12 +506,20 @@ void main(){
 """
 
 
+# Global grade applied on top of each Light: the reference look is muted and slightly cool,
+# with lifted shadows. Set to (1, 1, (1,1,1), 0) for the old punchy v2 grade.
+GRADE_SAT = 0.80
+GRADE_CONTRAST = 0.93
+GRADE_TINT = (0.96, 0.99, 1.04)
+GRADE_LIFT = 0.025
+
+
 class Light:
     def __init__(self, sun_dir=(0.4, 0.8, 0.35), sun=(1.0, 0.95, 0.85), amb=(0.55, 0.62, 0.85), shade=(0.78, 0.72, 0.95),
                  sky_top=(0.30, 0.58, 0.92), sky_hor=(0.80, 0.90, 0.98), fog=(0.78, 0.88, 0.97), fog_near=25, fog_far=140,
                  clouds=0.55, cloud=(1, 1, 1), cloud_shade=(0.72, 0.78, 0.92), stars=0.0,
                  lift=(0.0, 0.0, 0.02), gain=(1.0, 1.0, 1.0), sat=1.12, contrast=1.06, vignette=0.32,
-                 pl_pos=(0, 0, 0), pl_col=(0, 0, 0), pl_rad=0.0, sprite_tint=0.35):
+                 pl_pos=(0, 0, 0), pl_col=(0, 0, 0), pl_rad=0.0, sprite_tint=0.35, soft=1.0, ink_amt=0.18, ao=1.0, bloom=0.35):
         self.__dict__.update(locals()); del self.__dict__["self"]
         self.sun_dir = tuple(normalize(sun_dir))
 
@@ -636,7 +664,7 @@ void main(){ vec3 s=vec3(0.0); for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++) s +
         self.sm.use(1)
         common = dict(sun_dir=L.sun_dir, sun_col=L.sun, amb_col=L.amb, shade_col=L.shade, light_vp=lvp, shadow_on=1.0,
                       cam_pos=eye, fog_col=L.fog, fog_near=L.fog_near, fog_far=L.fog_far, pl_pos=L.pl_pos, pl_col=L.pl_col,
-                      pl_rad=L.pl_rad, time=t, view=view, vp=vp)
+                      pl_rad=L.pl_rad, time=t, view=view, vp=vp, soft=L.soft)
         self._set(self.main, **common)
         self.main["shadow_map"] = 1
         for o in objs:
@@ -657,7 +685,7 @@ void main(){ vec3 s=vec3(0.0); for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++) s +
         self.fb_ink.use()
         self.t_col.use(0); self.t_nd.use(1)
         self.ink["col_tex"] = 0; self.ink["nd_tex"] = 1
-        self._set(self.ink, px=(1 / self.RW, 1 / self.RH), line_w=1.6 * self.ss, ink=(0.09, 0.07, 0.13), fog_far=L.fog_far)
+        self._set(self.ink, px=(1 / self.RW, 1 / self.RH), line_w=1.6 * self.ss, ink=(0.09, 0.07, 0.13), fog_far=L.fog_far, ink_amt=L.ink_amt)
         self.fs["ink"].render()
         # --- blur for DOF (quarter res)
         self.fb_b1.use(); self.t_ink.use(0); self.down["tex"] = 0
@@ -672,8 +700,9 @@ void main(){ vec3 s=vec3(0.0); for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++) s +
         self.final["sharp"] = 0; self.final["blur"] = 1; self.final["nd_tex"] = 2
         if focus is None:
             focus = float(np.linalg.norm(tgt - eye))
-        self._set(self.final, focus=focus, dof=dof, lift=L.lift, gain=L.gain, sat=L.sat, contrast=L.contrast,
-                  vignette=L.vignette, time=t, res=(self.RW, self.RH), flash=flash)
+        self._set(self.final, focus=focus, dof=dof, lift=tuple(v + GRADE_LIFT for v in L.lift), gain=tuple(a * b for a, b in zip(L.gain, GRADE_TINT)),
+                  sat=L.sat * GRADE_SAT, contrast=L.contrast * GRADE_CONTRAST,
+                  vignette=L.vignette, time=t, res=(self.RW, self.RH), flash=flash, ao=L.ao, bloom=L.bloom)
         self.fs["final"].render()
         # --- downsample to output
         self.fb_out.use(); self.t_fin.use(0); self.down["tex"] = 0

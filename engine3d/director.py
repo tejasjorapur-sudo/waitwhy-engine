@@ -16,7 +16,7 @@ import importlib.util, json, math, os, subprocess, sys, time
 from multiprocessing import Pool
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, ROOT)
@@ -30,7 +30,7 @@ from engine3d import library as L
 FPS = 30
 W, H = 1080, 1920
 SZ = 2.3
-FONT = os.path.join(ROOT, "assets", "fonts", "Inter-ExtraBold.otf")
+FONT = os.path.join(ROOT, "assets", "fonts", "Nunito-Variable.ttf")   # OFL, Google Fonts; drawn at its Black weight
 KOKORO_DIR = os.path.expanduser("~/.cache/kokoro")
 
 ST = None          # the loaded story module
@@ -111,30 +111,48 @@ def pmix(a, b, k):
     return out
 
 
-def seq(t, keys, xf=0.24, squash=0.10, seed=0.0):
-    """Acting timeline. keys: [(start_time, fn(local_t) -> pose), ...] sorted.
-    Crossfades each change with an overshooting ease and a squash-and-stretch bump, plus
-    automatic blinks and a breathing bob, so poses never snap."""
+def _seq_core(t, keys, xf, squash):
     i = 0
     for k, (ts, _) in enumerate(keys):
         if t >= ts:
             i = k
     ts, fn = keys[i]
-    p = fn(t - ts)
+    p = fn(max(0.0, t - ts))
     if i > 0 and t - ts < xf:
         u = (t - ts) / xf
         prev = keys[i - 1][1](t - keys[i - 1][0])
-        p = pmix(prev, p, back_out(u))
-        p["squash"] = p.get("squash", 1.0) + squash * math.sin(math.pi * u) * (1 if i % 2 else -0.6)
+        p = pmix(prev, p, back_out(u, 2.2))
+        p["squash"] = p.get("squash", 1.0) + squash * math.sin(math.pi * u) * (1 if i % 2 else -0.7)
+    return p
+
+
+ARM_KEYS = ("ua_f", "la_f", "ua_b", "la_b")
+
+
+def seq(t, keys, xf=0.26, squash=0.16, seed=0.0):
+    """Acting timeline. keys: [(start_time, fn(local_t) -> pose), ...] sorted.
+    Crossfades each change with an overshooting ease and a squash-and-stretch bump; the forearms
+    trail the upper arms (follow-through) so moves read as one fluid, bouncy action."""
+    p = _seq_core(t, keys, xf, squash)
+    lag = _seq_core(t - 0.09, keys, xf, squash)
+    lag2 = _seq_core(t - 0.17, keys, xf, squash)
+    for k in ARM_KEYS:
+        if isinstance(p.get(k), (int, float)) and isinstance(lag.get(k), (int, float)):
+            w = 0.35 if k.startswith("ua") else 0.6
+            p[k] = p[k] * (1 - w) + (lag[k] * 0.6 + lag2.get(k, lag[k]) * 0.4) * w
     return life(p, t, seed)
 
 
 def life(p, t, seed=0.0):
-    """secondary motion: blink if the pose doesn't set it, gentle breathing, eyes looking about."""
+    """secondary motion: blinks, a breathing bounce, a little sway and head drift, eyes looking about."""
     p = dict(p)
     if not p.get("blink"):
         p["blink"] = RG.blink_at(t, seed)
-    p["bob"] = p.get("bob", 0.0) + 0.0035 * math.sin(t * 2 * math.pi / 3.4 + seed)
+    br = math.sin(t * 2 * math.pi / 2.6 + seed)
+    p["bob"] = p.get("bob", 0.0) + 0.0055 * br
+    p["squash"] = p.get("squash", 1.0) + 0.018 * br
+    p["lean"] = p.get("lean", 0.0) + 1.6 * math.sin(t * 1.9 + seed * 2.1)
+    p["head"] = p.get("head", 0.0) + 3.0 * math.sin(t * 1.4 + seed * 1.3)
     if p.get("look", 0.0) == 0.0:
         p["look"] = 0.12 * math.sin(t * 0.7 + seed * 3)
     return p
@@ -147,6 +165,12 @@ def lip(p, g, amount=1.0, start=None, end=None):
     lv = voice_level(g)
     p = dict(p)
     p["talk"] = max(p.get("talk", 0.0), clamp(lv * 1.3) * amount)
+    # talk with the whole body: head nods and a small bounce on the syllables
+    beat = math.sin(g * 2 * math.pi * 2.3)
+    p["head"] = p.get("head", 0.0) + 7.0 * lv * beat * amount
+    p["bob"] = p.get("bob", 0.0) + 0.006 * lv * abs(beat) * amount
+    p["squash"] = p.get("squash", 1.0) + 0.03 * lv * abs(beat) * amount
+    p["brows"] = p.get("brows", 0.0) + 0.3 * lv * max(0.0, beat) * amount
     p["mouth_w"] = 0.8 + 0.45 * math.sin(g * 17.0) ** 2
     return p
 
@@ -411,13 +435,38 @@ def _smear(img, n):
 
 # ================================================================== captions (one word at a time)
 def caption_chunks():
+    """one or two words at a time, lowercase as spoken, punctuation kept (the reference style)."""
+    words = []
+    for sn in timeline()["sentences"]:
+        for w in sn["words"]:
+            words.append(dict(t0=w["t0"], t1=w["t1"], text=w["text"].strip(), hi=w["hi"]))
     out = []
-    for s in timeline()["sentences"]:
-        for w in s["words"]:
-            out.append(dict(t0=w["t0"], t1=w["t1"], text=w["text"], hi=w["hi"]))
+    i = 0
+    while i < len(words):
+        w = dict(words[i])
+        # pair a short word with the next one when they fit on one line and nothing ends the phrase
+        if i + 1 < len(words):
+            nx = words[i + 1]
+            core = w["text"].strip('"')
+            if (len(core) <= 4 and not core[-1:] in ",.!?;:" and len(core) + len(nx["text"]) <= 11
+                    and nx["t0"] - w["t1"] < 0.12):
+                w["text"] = w["text"] + " " + nx["text"]; w["t1"] = nx["t1"]; w["hi"] = w["hi"] or nx["hi"]
+                i += 1
+        out.append(w); i += 1
     for a, b in zip(out, out[1:]):
         a["t1"] = min(b["t0"], a["t1"] + 0.35) if b["t0"] - a["t1"] > 0.35 else b["t0"]
     return out
+
+
+def _cap_font(size):
+    if size not in _W["font"]:
+        f = ImageFont.truetype(FONT, size)
+        try:
+            f.set_variation_by_name("Black")
+        except Exception:
+            pass
+        _W["font"][size] = f
+    return _W["font"][size]
 
 
 def draw_caption(arr, g):
@@ -427,16 +476,22 @@ def draw_caption(arr, g):
             c = ch; break
     if not c:
         return arr
-    im = Image.fromarray(arr)
+    im = Image.fromarray(arr).convert("RGBA")
+    pop = 1.0 + 0.12 * max(0.0, 1 - (g - c["t0"]) / 0.08)
+    txt = c["text"].lower().strip('"')
+    size = int(96 * pop)
+    font = _cap_font(size)
+    while font.getlength(txt) > W * 0.86 and size > 50:
+        size -= 6; font = _cap_font(size)
+    cx, cy = W // 2, int(H * 0.63)
+    # soft drop shadow
+    sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).text((cx + 4, cy + 9), txt, font=font, fill=(0, 0, 0, 150), anchor="mm", stroke_width=12, stroke_fill=(0, 0, 0, 150))
+    sh = sh.filter(ImageFilter.GaussianBlur(9))
+    im.alpha_composite(sh)
     d = ImageDraw.Draw(im)
-    pop = 1.0 + 0.16 * max(0.0, 1 - (g - c["t0"]) / 0.09)
-    size = int(104 * pop)
-    if size not in _W["font"]:
-        _W["font"][size] = ImageFont.truetype(FONT, size)
-    txt = c["text"].upper().strip(",.!?\"")
-    col = (255, 214, 40) if c["hi"] else (255, 255, 255)
-    d.text((W // 2, int(H * 0.705)), txt, font=_W["font"][size], fill=col, anchor="mm", stroke_width=10, stroke_fill=(16, 12, 22))
-    return np.asarray(im)
+    d.text((cx, cy), txt, font=font, fill=(255, 255, 255), anchor="mm", stroke_width=11, stroke_fill=(14, 10, 18))
+    return np.asarray(im.convert("RGB"))
 
 
 def render_range(args):
