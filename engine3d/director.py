@@ -147,15 +147,33 @@ def life(p, t, seed=0.0):
     """secondary motion: blinks, a breathing bounce, a little sway and head drift, eyes looking about."""
     p = dict(p)
     if not p.get("blink"):
-        p["blink"] = RG.blink_at(t, seed)
+        # irregular blinks, roughly every 0.4-2.8 s, 4 frames long
+        u = t + seed * 1.7
+        cell = math.floor(u / 1.6)
+        p["blink"] = 1.0 if 0.0 <= u - cell * 1.6 - _h(cell, seed) * 1.2 < 0.13 else 0.0
+    # eye darts: hold a gaze 0.4-0.9 s, then snap to a new one; now and then a quick brow flick
+    if p.get("look", 0.0) == 0.0 and not p.get("eyes") in ("happy",):
+        u = t + seed * 2.3
+        cell = math.floor(u / 0.65)
+        a, b = _h(cell, seed + 7) * 0.7 - 0.35, _h(cell + 1, seed + 7) * 0.7 - 0.35
+        p["look"] = a + (b - a) * ease(clamp((u - cell * 0.65 - 0.57) / 0.08))
+    cellb = math.floor((t + seed * 0.9) / 2.2)
+    if _h(cellb, seed + 3) > 0.55:
+        ub = (t + seed * 0.9) - cellb * 2.2 - 0.6
+        if 0.0 <= ub < 0.35:
+            p["brows"] = p.get("brows", 0.0) + 0.35 * math.sin(math.pi * ub / 0.35)
     br = math.sin(t * 2 * math.pi / 2.6 + seed)
     p["bob"] = p.get("bob", 0.0) + 0.0055 * br
     p["squash"] = p.get("squash", 1.0) + 0.018 * br
     p["lean"] = p.get("lean", 0.0) + 1.6 * math.sin(t * 1.9 + seed * 2.1)
     p["head"] = p.get("head", 0.0) + 3.0 * math.sin(t * 1.4 + seed * 1.3)
-    if p.get("look", 0.0) == 0.0:
-        p["look"] = 0.12 * math.sin(t * 0.7 + seed * 3)
     return p
+
+
+def _h(n, seed=0.0):
+    """stable hash of an integer cell to 0..1"""
+    x = math.sin(n * 127.1 + seed * 311.7) * 43758.5453
+    return x - math.floor(x)
 
 
 def lip(p, g, amount=1.0, start=None, end=None):
@@ -328,7 +346,7 @@ def _worker_init():
     _W["sprites"] = {}
     _W["signs"] = {}
     _W["rigs"] = {}
-    _W["shots"], _W["end"] = ST.build_shots()
+    _W["shots"], _W["end"] = get_shots()
     _W["chunks"] = caption_chunks()
     _W["font"] = {}
     ep = os.path.join(TMP, "envelope.npy")
@@ -353,6 +371,85 @@ def _sign(key):
 
 
 NO_SHADOW = {"dash", "spark", "heat", "mote", "puff", "smoke", "wavestrip"}
+
+
+# ================================================================== crowds (DETAIL_GAP phase 2)
+# Cheap background people: each look/mode/facing has a short cycle of cached frames, so a crowd costs
+# almost nothing per frame. A story opts in with CROWDS = {set name: fn(g) -> [member]}; a spec can turn
+# it off with crowd=False. Members closer than 5 m, or in front of the subject near the frame centre, are dropped.
+CROWD_PX = 256
+_CYCLES = {"walk": (8, 1 / 1.6), "watch": (8, 2.6), "laugh": (4, 1 / 5.5)}
+
+
+def crowd_member(who, pos, mode="watch", heading=None, phase=0.0):
+    return dict(who=who, pos=tuple(pos), mode=mode, heading=heading, phase=phase)
+
+
+def crowd_lane(g, looks, x, z0, z1, n, speed=1.1, seed=0.0):
+    """n people walking up and down a lane at x between z0 and z1 (wrapping at the ends)."""
+    out = []
+    L_ = z1 - z0
+    for k in range(n):
+        dirn = 1 if k % 2 == 0 else -1
+        off = (_h(k, seed) * L_ + dirn * speed * g) % L_
+        z = z0 + off
+        out.append(crowd_member(looks[k % len(looks)], (x + 0.7 * (_h(k, seed + 1) - 0.5), 0.0, z), "walk", (0, 0, dirn), _h(k, seed + 2)))
+    return out
+
+
+def _crowd_frame(r, who, mode, k, facing):
+    key = ("crowd", who, mode, k, facing)
+    if key not in _W["sprites"]:
+        rig_key = (who, CROWD_PX)
+        if rig_key not in _W["rigs"]:
+            _W["rigs"][rig_key] = Rig(_look(who), CROWD_PX)
+        nfr, per = _CYCLES[mode]
+        tt = per * k / nfr
+        if mode == "walk":
+            pose = RG.walk(tt, blink=0.0)
+        elif mode == "laugh":
+            pose = RG.laugh(tt)
+        else:
+            pose = life(RG.idle(tt), tt, 0.0); pose["blink"] = 1.0 if k == 3 else 0.0
+        img = _W["rigs"][rig_key].draw(pose, facing=facing, props=None)
+        sp = Sprite(r, CROWD_PX, CROWD_PX); sp.upload(img)
+        _W["sprites"][key] = sp
+    return _W["sprites"][key]
+
+
+def crowd_sprites(spec, g, cam, right, actors_ground):
+    fnc = getattr(ST, "CROWDS", {}).get(spec["set"]) if spec.get("crowd", True) else None
+    if not fnc:
+        return []
+    r = _W["r"]
+    eye = np.asarray(cam["eye"], "f8"); tgt = np.asarray(cam["target"], "f8")
+    fwd = normalize(tgt - eye); td = float(np.linalg.norm(tgt - eye))
+    up = normalize(np.cross(right, fwd))
+    f = 1.0 / math.tan(math.radians(cam["fov"]) / 2)
+    out = []
+    for m in fnc(g):
+        p = np.asarray(m["pos"], "f8")
+        v = p + np.array([0, 1.0, 0]) - eye
+        z = float(np.dot(v, fwd))
+        if z < 5.0:
+            continue
+        sx = float(np.dot(v, right)) / z * f * H / W
+        sy = float(np.dot(v, up)) / z * f
+        if abs(sx) > 1.3 or abs(sy) > 1.4:
+            continue
+        if z < td * 0.95 and abs(sx) < 0.45:
+            continue
+        if any(np.hypot(p[0] - a[0], p[2] - a[2]) < 1.3 for a in actors_ground):
+            continue
+        if m["heading"] is not None:
+            facing = 1 if np.dot(np.asarray(m["heading"], "f8"), right) >= 0 else -1
+        else:
+            facing = 1 if np.dot(tgt - p, right) >= 0 else -1
+        nfr, per = _CYCLES[m["mode"]]
+        k = int(((g / per) + m["phase"]) * nfr) % nfr
+        sp = _crowd_frame(r, m["who"], m["mode"], k, facing)
+        out.append(dict(sprite=sp, pos=(p[0], p[1] - RG.FOOT_Y * SZ, p[2]), w=SZ, h=SZ, cast=True))
+    return out
 
 
 def render_spec(spec, g):
@@ -391,11 +488,164 @@ def render_spec(spec, g):
         if a.get("right") is not None:
             d_["right"] = a["right"]; d_["up"] = a["up"]; d_["pos"] = (x, y, z)
         sprites.append(d_)
+    sprites += crowd_sprites(spec, g, cam, right, [a["ground"] for a in spec.get("actors", [])])
     for key, pos, size, rvec in spec.get("signs", []):
         sp = _sign(key)
         sprites.append(dict(sprite=sp, pos=pos, w=size[0], h=size[1], right=rvec, cast=False, tint=0.6))
     sb = ST.SHADOW[spec["set"]]
-    return r.render(objs, sprites, cam, spec["light"], g, shadow_box=sb, focus=spec.get("focus"), flash=spec.get("flash", 0.0))
+    return r.render(objs, sprites, cam, spec["light"], g, shadow_box=sb, focus=spec.get("focus"), flash=spec.get("flash", 0.0),
+                    dof=spec.get("dof", 1.4), blur_passes=spec.get("blur_passes", 1))
+
+
+# ================================================================== shot finishing (DETAIL_GAP phase 1)
+# Applied to every story's shots: coverage splits, camera creep on holds, pushes on highlighted words,
+# whip-in roll, alternating dutch, per-frame impact shake and lens blur by distance. A shot can opt out with
+# nosplit=True or camfx=False in its dict, and a spec can set its own dof / blur_passes.
+SPLIT_MAX = 3.3
+IMPACT = {"thud", "bag", "pop", "boing", "plop", "pry", "coins", "coin", "scoop"}
+
+
+def _all_words():
+    return [w for sn in timeline()["sentences"] for w in sn["words"]]
+
+
+def _cam_moved(fn, D):
+    """how far a shot's own camera travels, relative to its subject distance (designed moves are not split)."""
+    try:
+        a = fn(0.0, D, 0.0)["cam"]; b = fn(D, D, 0.0)["cam"]
+        ea, eb, ta, tb = (np.asarray(x, "f8") for x in (a["eye"], b["eye"], a["target"], b["target"]))
+        dist = max(0.5, float(np.linalg.norm(ea - ta)))
+        return float(np.linalg.norm(ea - eb) + np.linalg.norm(ta - tb)) / dist + abs(a["fov"] - b["fov"]) / a["fov"]
+    except Exception:
+        return 1.0
+
+
+def finish_shots(shots, end):
+    words = _all_words()
+    out = []
+    for sh in shots:
+        D = sh["t1"] - sh["t0"]
+        pieces = [(sh["t0"], sh["t1"], 0.0, 0)]
+        if D > SPLIT_MAX and not sh.get("nosplit") and sh.get("camfx", True) and _cam_moved(sh["fn"], D) < 1.0:
+            mid = sh["t0"] + D * 0.5
+            cands = [w["t0"] for w in words if sh["t0"] + 1.3 < w["t0"] < sh["t1"] - 1.3]
+            if cands:
+                tc = min(cands, key=lambda x: abs(x - mid)) - 0.04
+                pieces = [(sh["t0"], tc, 0.0, 0), (tc, sh["t1"], tc - sh["t0"], 1)]
+        imp = [sh["t0"] + dt for dt, kind in sh["sfx"] if kind in IMPACT]
+        for k, (a, b, off, alt) in enumerate(pieces):
+            n = dict(sh)
+            n.update(t0=a, t1=b, _fn=sh["fn"], _off=off, _D=D, _alt=alt)
+            if k > 0:
+                n["trans"] = "cut"; n["sfx"] = []
+            n["impacts"] = [x - a for x in imp if a <= x < b]
+            out.append(n)
+    for i, n in enumerate(out):
+        n["i"] = i
+        n["hits"] = [w["t0"] - n["t0"] for w in words if w.get("hi") and n["t0"] <= w["t0"] < n["t1"]]
+        n["fn"] = _wrap(n)
+    return out, end
+
+
+def _alt_cam(cam, alt, i, spec=None):
+    if not alt:
+        return cam
+    if spec is not None and not spec.get("actors"):
+        c = dict(cam); c["fov"] = cam["fov"] * 0.86     # diagram / object shots: a gentle zoom only
+        return c
+    eye = np.asarray(cam["eye"], "f8"); tgt = np.asarray(cam["target"], "f8")
+    v = eye - tgt
+    if i % 2 == 0:
+        v = v * 0.72                                    # push in for the coverage cut
+    else:
+        a = math.radians(15 if i % 4 == 1 else -15)     # step round the subject, a little closer
+        v = np.array([v[0] * math.cos(a) + v[2] * math.sin(a), v[1], -v[0] * math.sin(a) + v[2] * math.cos(a)]) * 0.85
+    c = dict(cam); c["eye"] = tuple(tgt + v)
+    return c
+
+
+def _is_hold(n, g):
+    key = ("hold", n["i"])
+    if key not in _W:
+        try:
+            a = n["_fn"](n["_off"], n["_D"], n["t0"] + 0.0)["cam"]
+            b = n["_fn"](n["_off"] + (n["t1"] - n["t0"]), n["_D"], n["t1"])["cam"]
+            ea, eb = np.asarray(a["eye"]), np.asarray(b["eye"])
+            ta, tb = np.asarray(a["target"]), np.asarray(b["target"])
+            dist = max(0.5, float(np.linalg.norm(ea - ta)))
+            moved = (np.linalg.norm(ea - eb) + np.linalg.norm(ta - tb)) / dist
+            _W[key] = moved < 0.12 and abs(a["fov"] - b["fov"]) / a["fov"] < 0.06
+        except Exception:
+            _W[key] = False
+    return _W[key]
+
+
+def cam_rules(cam, t, d, n, g, spec=None):
+    cam = _alt_cam(cam, n["_alt"], n["i"], spec)
+    if not n.get("camfx", True):
+        return cam
+    cam = dict(cam)
+    f = cam["fov"]
+    if _is_hold(n, g):
+        f *= 1.0 - min(0.0022 * t * FPS, 0.13) * 0.8
+    push = sum(0.035 * ease(clamp((t - th) / 0.25)) for th in n["hits"] if t >= th)
+    f *= 1.0 - min(push, 0.10)
+    cam["fov"] = f
+    r = cam.get("roll", 0.0)
+    if n["i"] % 3 == 1:
+        r += math.radians(1.2)
+    elif n["i"] % 3 == 2:
+        r -= math.radians(1.2)
+    if n["trans"] == "whip" and n["i"] > 0:
+        r += math.radians(4.0) * (1 if n["i"] % 2 else -1) * (1 - ease(clamp(t / 0.5)))
+    cam["roll"] = r
+    fr_t = int(round(t * FPS))
+    for ti in n["impacts"]:
+        fr = fr_t - int(round(ti * FPS))
+        if 0 <= fr < 7:
+            eye = np.asarray(cam["eye"], "f8"); tgt = np.asarray(cam["target"], "f8")
+            dist = float(np.linalg.norm(eye - tgt))
+            fwd = (tgt - eye) / max(dist, 1e-6)
+            rt = np.cross(fwd, (0, 1, 0)); rt = rt / max(np.linalg.norm(rt), 1e-6)
+            amp = 0.010 * dist * (1 - fr / 7) * (1 if fr % 2 == 0 else -1)
+            off = rt * amp + np.array([0, 1, 0]) * amp * -0.5
+            cam["eye"] = tuple(eye + off); cam["target"] = tuple(tgt + off)
+    return cam
+
+
+def _wrap(n):
+    def fn(t, d, g):
+        spec = dict(n["_fn"](t + n["_off"], n["_D"], g))
+        spec["cam"] = cam_rules(spec["cam"], t, d, n, g, spec)
+        if spec["set"] in getattr(ST, "SUN_FOLLOW", ()) and not spec.get("sun_fixed"):
+            # key light per shot: sun from behind the camera, 60 degrees to the side, keeping the preset's height
+            c = spec["cam"]; Ld = spec["light"]
+            fw = np.asarray(c["target"], "f8") - np.asarray(c["eye"], "f8"); fw[1] = 0.0
+            fw = fw / max(np.linalg.norm(fw), 1e-6)
+            sd = np.asarray(Ld.sun_dir, "f8"); hy = sd[1]; hr = math.sqrt(max(1e-6, 1 - hy * hy))
+            a = math.radians(60 if n.get("sun_side", 1) > 0 else -60)
+            bx, bz = -fw[0], -fw[2]
+            hx, hz = bx * math.cos(a) - bz * math.sin(a), bx * math.sin(a) + bz * math.cos(a)
+            spec["light"] = Ld.copy(sun_dir=(hx * hr, hy, hz * hr))
+        if "dof" not in spec:
+            c = spec["cam"]
+            dist = spec.get("focus") or float(np.linalg.norm(np.asarray(c["eye"]) - np.asarray(c["target"])))
+            if n["i"] == 0 and dist < 9:
+                spec["dof"], spec["blur_passes"] = 0.45, 2
+            elif dist < 5:
+                spec["dof"], spec["blur_passes"] = 0.55, 2
+            elif dist < 11:
+                spec["dof"], spec["blur_passes"] = 0.9, 1
+            elif dist < 25:
+                spec["dof"], spec["blur_passes"] = 1.8, 1
+            else:
+                spec["dof"], spec["blur_passes"] = 6.0, 1
+        return spec
+    return fn
+
+
+def get_shots():
+    return finish_shots(*ST.build_shots())
 
 
 def shot_at(g):
@@ -545,8 +795,15 @@ def build_audio(voice, shots, end, out_wav):
     for k, sh in enumerate(shots):
         if k > 0 and sh["trans"] != "cut":
             events.append((sh["t0"] - 0.12, "whip" if sh["trans"] == "whip" else "whoosh", 0.8))
+        elif k > 0:
+            events.append((sh["t0"] - 0.04, "whoosh", 0.3))     # soft swish on every hard cut
         for (dt, kind) in sh["sfx"]:
             events.append((sh["t0"] + dt, kind, 1.0))
+    # light pops on highlighted words where nothing else is sounding (aim ~8 sounds per 10 s)
+    taken = sorted(e[0] for e in events)
+    for w in _all_words():
+        if w.get("hi") and all(abs(w["t0"] - x) > 0.35 for x in taken):
+            events.append((w["t0"], "pop", 0.22)); taken.append(w["t0"])
     for t, kind, gain in events:
         if kind in crowd_lines:
             if kind not in cache:
@@ -658,7 +915,7 @@ def main(argv=None):
     t0 = time.time()
     import soundfile as sf
     voice, _ = sf.read(os.path.join(TMP, "voice.wav"), dtype="float32")
-    shots, end = ST.build_shots()
+    shots, end = get_shots()
     nf = int(end * FPS)
     workers = int(os.environ.get("WORKERS", "4"))
     step = math.ceil(nf / workers)

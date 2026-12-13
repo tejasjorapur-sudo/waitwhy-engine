@@ -28,6 +28,15 @@ LOOKS = dict(hero="merchant", capt="captain", cook="cook", mate="sailor_red", s1
              loc5="woman_red", loc6="woman_blue", kid="kid2")
 LIGHTS = L.LIGHTS
 
+# background people on the quays (cached cycles, culled near the camera and in front of the subject)
+CROWDS = {
+    "boston": lambda g: D.crowd_lane(g, ["dock1", "s2", "loc3", "dock2"], -10.8, -34, -12, 4, seed=1)
+    + D.crowd_lane(g, ["s1", "loc5", "dock1"], -7.9, 12, 34, 3, seed=2),
+    "calcutta": lambda g: D.crowd_lane(g, ["loc1", "loc4", "loc2", "loc6"], -10.6, -34, -12, 4, seed=3)
+    + D.crowd_lane(g, ["loc3", "loc5", "loc4"], -8.0, 12, 34, 3, seed=4),
+}
+SUN_FOLLOW = ("boston", "calcutta")
+
 
 # ------------------------------------------------------------------ sets (library sets + one story-specific cutaway)
 def build_explain(m):

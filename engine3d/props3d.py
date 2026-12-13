@@ -67,19 +67,51 @@ def ladder(m, base, c, h=3.0, w=0.6, rot=0.0, tilt=0.25):
         m.add(prim_box(w, 0.06, 0.06), WOOD, "wood", M(b, T(0, k * h / n, 0)))
 
 
-def warehouse(m, base, c, w=8, d=6, h=7, col=(165, 80, 58), roof=(70, 62, 66), rot=0.0, windows=True):
+def trim_kit(m, b, w, d, h, trim=(225, 215, 195), dark=(60, 52, 50), floors=(0.3, 0.7), plinth=0.6, cornice=True):
+    """facade trim on the +z face of a box building at frame b: plinth, cornice, floor band (the detail that sells a facade)."""
+    m.add(prim_box(w + 0.16, plinth, d + 0.16), dark, "stone", M(b, T(0, plinth / 2, 0)))
+    if cornice:
+        m.add(prim_box(w + 0.5, 0.22, d + 0.5), trim, "stucco", M(b, T(0, h - 0.11, 0)))
+        m.add(prim_box(w + 0.3, 0.14, d + 0.3), trim, "stucco", M(b, T(0, h - 0.33, 0)))
+    if len(floors) > 1:
+        yb = h * (floors[0] + floors[1]) / 2 - 0.45
+        m.add(prim_box(w + 0.12, 0.12, d + 0.12), trim, "stucco", M(b, T(0, yb, 0)))
+
+
+def window(m, b, x, y, z, ww=1.0, wh=1.3, glass=(45, 50, 70), trim=(225, 215, 195), hood=True, shutters=None):
+    """window with frame, sill, lintel hood and a cross bar."""
+    m.add(prim_box(ww, wh, 0.12), glass, "solid", M(b, T(x, y, z)))
+    m.add(prim_box(ww + 0.2, 0.12, 0.12), trim, "stucco", M(b, T(x, y + wh / 2 + 0.06, z + 0.04)))
+    m.add(prim_box(ww + 0.2, 0.12, 0.12), trim, "stucco", M(b, T(x, y - wh / 2 - 0.06, z + 0.04)))
+    m.add(prim_box(0.1, wh, 0.12), trim, "stucco", M(b, T(x - ww / 2 - 0.05, y, z + 0.04)))
+    m.add(prim_box(0.1, wh, 0.12), trim, "stucco", M(b, T(x + ww / 2 + 0.05, y, z + 0.04)))
+    m.add(prim_box(0.06, wh, 0.1), trim, "solid", M(b, T(x, y, z + 0.05)))
+    m.add(prim_box(ww, 0.06, 0.1), trim, "solid", M(b, T(x, y + wh * 0.12, z + 0.05)))
+    m.add(prim_box(ww + 0.45, 0.16, 0.26), trim, "stucco", M(b, T(x, y - wh / 2 - 0.16, z + 0.1)))       # sill
+    if hood:
+        m.add(prim_box(ww + 0.5, 0.2, 0.3), trim, "stone", M(b, T(x, y + wh / 2 + 0.22, z + 0.1)))       # lintel hood
+    if shutters:
+        for sx in (-1, 1):
+            m.add(prim_box(ww * 0.5, wh, 0.08), shutters, "wood", M(b, T(x + sx * (ww * 0.75 + 0.12), y, z + 0.06)))
+
+
+def warehouse(m, base, c, w=8, d=6, h=7, col=(165, 80, 58), roof=(70, 62, 66), rot=0.0, windows=True, wall="brick", roof_mat="tile"):
     b = X(base, T(*c), RY(rot))
-    m.add(prim_box(w, h, d), col, "stucco", M(b, T(0, h / 2, 0)))
-    # gabled roof
+    m.add(prim_box(w, h, d), col, wall, M(b, T(0, h / 2, 0)))
+    # gabled roof with tiles and a barge board
     tri = [(-w / 2 - 0.3, 0), (w / 2 + 0.3, 0), (0, h * 0.35)]
-    m.add(prim_extrude(tri, d + 0.6), roof, "solid", M(b, T(0, h, 0)))
+    m.add(prim_extrude(tri, d + 0.6), roof, roof_mat, M(b, T(0, h, 0)))
+    trim_kit(m, b, w, d, h)
     if windows:
         for i in range(int(w // 2.2)):
             x = -w / 2 + 1.3 + i * 2.2
             for y in (h * 0.3, h * 0.7):
-                m.add(prim_box(1.0, 1.3, 0.12), (45, 50, 70), "solid", M(b, T(x, y, d / 2 + 0.02)))
-                m.add(prim_box(1.25, 0.18, 0.2), (225, 215, 195), "solid", M(b, T(x, y - 0.72, d / 2 + 0.05)))
-    m.add(prim_box(2.2, 3.0, 0.15), (90, 60, 45), "wood", M(b, T(w / 2 - 2.0, 1.5, d / 2 + 0.03)))
+                window(m, b, x, y, d / 2 + 0.02)
+    dx = w / 2 - 2.0
+    m.add(prim_box(2.2, 3.0, 0.15), (90, 60, 45), "wood", M(b, T(dx, 1.5 + 0.1, d / 2 + 0.03)))
+    m.add(prim_box(2.6, 0.25, 0.3), (225, 215, 195), "stone", M(b, T(dx, 3.2, d / 2 + 0.1)))           # door head
+    m.add(prim_box(2.6, 0.2, 0.7), (120, 112, 108), "stone", M(b, T(dx, 0.1, d / 2 + 0.35)))           # step
+    m.add(prim_box(0.18, 0.18, 0.12), (200, 170, 80), "metal", M(b, T(dx + 0.7, 1.4, d / 2 + 0.13)))   # handle
 
 
 def arch_shape(w=1.2, h=2.0, seg=10):
@@ -96,11 +128,14 @@ def stucco_house(m, base, c, w=7, d=6, h=8, col=(235, 196, 120), trim=(250, 245,
     b = X(base, T(*c), RY(rot))
     m.add(prim_box(w, h, d), col, "stucco", M(b, T(0, h / 2, 0)))
     m.add(prim_box(w + 0.4, 0.4, d + 0.4), trim, "stucco", M(b, T(0, h + 0.2, 0)))
+    trim_kit(m, b, w, d, h, trim=trim, dark=tuple(int(v * 0.72) for v in col), floors=(0.0, 1.0), plinth=0.5, cornice=False)
     n = max(1, int(w // 2.0))
     for i in range(n):
         x = -w / 2 + w / n * (i + 0.5)
         m.add(prim_extrude(arch_shape(1.1, 2.4), 0.12), shade, "solid", M(b, T(x, 0.0, d / 2 + 0.02)))
+        m.add(prim_extrude(arch_shape(1.35, 2.62), 0.1), trim, "stucco", M(b, T(x, 0.0, d / 2 - 0.01)))   # arch surround
         m.add(prim_extrude(arch_shape(0.9, 1.6), 0.12), shade, "solid", M(b, T(x, h * 0.55, d / 2 + 0.02)))
+        m.add(prim_extrude(arch_shape(1.12, 1.78), 0.1), trim, "stucco", M(b, T(x, h * 0.55 - 0.05, d / 2 - 0.01)))
         m.add(prim_box(1.1, 0.12, 0.3), trim, "stucco", M(b, T(x, h * 0.55, d / 2 + 0.12)))
     if balcony:
         m.add(prim_box(w * 0.8, 0.15, 0.9), trim, "stucco", M(b, T(0, h * 0.5, d / 2 + 0.45)))

@@ -198,7 +198,7 @@ def harbor_hot(m, ship=True, stall=False):
     """Bright tropical port with stucco houses, palms, market stalls. Same layout as harbor_cold."""
     _water(m, 500, 110, (52, 120, 140))
     m.box((-9, 0.4, 0), (8, 1.4, 70), (198, 182, 156), "stucco")
-    m.box((-9, 1.12, 0), (8.2, 0.06, 70.2), (184, 168, 140), "stucco")
+    m.box((-9, 1.12, 0), (8.2, 0.06, 70.2), (184, 168, 140), "stone")
     for z in np.arange(-34, 35, 2.0):
         m.box((-5.05, 0.5, z), (0.12, 1.2, 1.9), (176, 160, 132), "stucco")
     m.add(prim_box(3.3, 0.1, 1.1), (176, 128, 86), "wood", M(T(-4.15, 1.75, -9.0), RZ(0.50)))

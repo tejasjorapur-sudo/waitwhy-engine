@@ -1,0 +1,35 @@
+{
+ "shots": 26,
+ "seconds": 64.49,
+ "shots_per_min": 24.2,
+ "issues": [
+  {
+   "kind": "caption",
+   "shot": 0,
+   "t": 0.47,
+   "who": "dock2",
+   "note": "head behind the caption"
+  },
+  {
+   "kind": "caption",
+   "shot": 19,
+   "t": 42.32,
+   "who": "loc6",
+   "note": "head behind the caption"
+  },
+  {
+   "kind": "caption",
+   "shot": 19,
+   "t": 43.11,
+   "who": "loc6",
+   "note": "head behind the caption"
+  },
+  {
+   "kind": "caption",
+   "shot": 21,
+   "t": 47.87,
+   "who": "hero",
+   "note": "head behind the caption"
+  }
+ ]
+}

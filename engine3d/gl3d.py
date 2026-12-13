@@ -82,7 +82,7 @@ def gl(m):
 
 
 # ------------------------------------------------------------------ mesh building
-MAT = dict(solid=0, water=1, emissive=2, sawdust=3, wood=4, stucco=5, leaf=6, ice=7, cloth=8, metal=9)
+MAT = dict(solid=0, water=1, emissive=2, sawdust=3, wood=4, stucco=5, leaf=6, ice=7, cloth=8, metal=9, brick=10, stone=11, tile=12)
 
 
 def _flat_normals(p):
@@ -295,6 +295,42 @@ void main(){
     float seam = smoothstep(0.035, 0.0, abs(fract(v_lpos.z*3.2)-0.5)-0.465);
     base *= 1.0 - 0.28*seam*step(0.5, abs(n.y));
   }
+  // painted materials (DETAIL_GAP phase 2): world-space patterns picked by the face direction, with dark painted seams
+  vec3 an = abs(n);
+  float hu = an.z > an.x ? v_wpos.x : v_wpos.z;      // horizontal coordinate along a wall
+  if (mat==4 && an.y < 0.5){                          // wooden walls: vertical boards
+    float bx = hu*4.0; float id = floor(bx);
+    base *= 0.88 + 0.22*hash(vec3(id, 3.0, 1.0)) + 0.1*fbm(vec3(id, v_wpos.y*6.0, 2.0));
+    base *= 1.0 - 0.45*smoothstep(0.06, 0.0, min(fract(bx), 1.0-fract(bx)));
+  }
+  if (mat==10){                                       // brick
+    if (an.y < 0.5){
+      float row = floor(v_wpos.y/0.22); float bx = hu/0.48 + 0.5*mod(row, 2.0);
+      vec2 f2 = vec2(fract(bx), fract(v_wpos.y/0.22));
+      float id = hash(vec3(floor(bx), row, 7.0));
+      base *= 0.82 + 0.3*id;
+      base *= 0.92 + 0.12*fbm(v_wpos*9.0);
+      float mortar = max(smoothstep(0.07, 0.0, min(f2.y, 1.0-f2.y)), smoothstep(0.035, 0.0, min(f2.x, 1.0-f2.x)));
+      base = mix(base, base*0.42 + vec3(0.05,0.04,0.04), mortar*0.85);
+      base *= 1.0 - 0.18*smoothstep(0.55, 0.85, fbm(v_wpos*0.9+1.0));   // soot / weathering
+    } else { base *= 0.9 + 0.15*fbm(v_wpos*2.0); }
+  }
+  if (mat==11){                                       // stone: cobbles on the ground, blocks on walls
+    vec2 q = an.y > 0.5 ? v_wpos.xz/0.5 : vec2(hu/0.7, v_wpos.y/0.38);
+    float row = floor(q.y); q.x += 0.5*mod(row, 2.0);
+    vec2 f2 = fract(q) - 0.5; float id = hash(vec3(floor(q), 11.0));
+    float r = an.y > 0.5 ? length(f2*vec2(1.0, 1.15)) : max(abs(f2.x), abs(f2.y));
+    base *= 0.8 + 0.32*id; base *= 0.9 + 0.16*fbm(v_wpos*5.0);
+    float seam = smoothstep(0.40, 0.50, r + 0.04*noise(v_wpos*8.0));
+    base = mix(base, base*0.35, seam*0.9);
+  }
+  if (mat==12){                                       // roof tiles: rows up the slope, a shadow line under each row
+    float row = floor(v_wpos.y/0.2); float tx = hu/0.32 + 0.5*mod(row, 2.0);
+    float fy = fract(v_wpos.y/0.2); float fx = fract(tx);
+    base *= 0.84 + 0.26*hash(vec3(floor(tx), row, 12.0));
+    base *= 1.0 - 0.5*smoothstep(0.22, 0.0, fy) - 0.3*smoothstep(0.06, 0.0, min(fx, 1.0-fx));
+    base *= 0.92 + 0.12*fbm(v_wpos*4.0);
+  }
   if (mat==3){ float sp = hash(floor(v_wpos*40.0)); base *= 0.8 + 0.4*sp; base *= 0.9+0.2*fbm(v_wpos*6.0); }
   if (mat==5){ base *= 0.9 + 0.18*fbm(v_wpos*0.8 + 3.0); base *= 1.0 - 0.1*smoothstep(0.6,0.9,fbm(v_wpos*3.0)); }
   if (mat==1){
@@ -386,8 +422,8 @@ void main(){
   float dist = length(v_wpos - cam_pos);
   col = mix(col, fog_col, smoothstep(fog_near, fog_far, dist));
   f_col = vec4(col, 1.0);
-  vec3 n = normalize(cam_pos - v_wpos);
-  f_nd = vec4(n*0.5+0.5, -(view*vec4(v_wpos,1.0)).z);
+  // characters carry their own outlines: flag sprite pixels with a zero normal so the world ink skips them
+  f_nd = vec4(0.5, 0.5, 0.5, -(view*vec4(v_wpos,1.0)).z);
 }
 """
 SPRITE_SHADOW_FS = """#version 330
@@ -429,27 +465,33 @@ void main(){
 """
 
 INK_FS = """#version 330
-uniform sampler2D col_tex; uniform sampler2D nd_tex; uniform vec2 px; uniform float line_w; uniform vec3 ink;
-uniform float fog_far; uniform float ink_amt;
+uniform sampler2D col_tex; uniform sampler2D nd_tex; uniform vec2 px; uniform vec2 line_w; uniform vec3 ink;
+uniform float fog_far; uniform float ink_amt; uniform float crease_amt;
 in vec2 uv; out vec4 f;
+// world ink: near-black lines on silhouettes and depth jumps (ink_amt) and on creases sharper than ~35 deg (crease_amt).
+// Line width runs from line_w.x px at 6 m to line_w.y px at 90 m. Character sprites (zero normal) get no world ink.
+bool spr(vec4 q){ return q.a < 9e4 && length(q.xyz*2.0-1.0) < 0.2; }
 void main(){
   vec4 c = texture(col_tex, uv);
   vec4 nd = texture(nd_tex, uv);
   float d = nd.a; vec3 n = nd.xyz*2.0-1.0;
+  if (spr(nd)) { f = vec4(c.rgb, 1.0); return; }
+  float lw = mix(line_w.x, line_w.y, smoothstep(6.0, 90.0, min(d, 1e4)));
   float e = 0.0;
   for (int k=0;k<8;k++){
     float ang = float(k)*0.785398;
-    vec2 o = vec2(cos(ang), sin(ang)) * px * line_w;
+    vec2 o = vec2(cos(ang), sin(ang)) * px * lw;
     vec4 q = texture(nd_tex, uv+o);
+    if (spr(q)) continue;
     float dd = (q.a - d) / max(min(q.a,d), 0.05);
-    float de = smoothstep(0.035, 0.08, abs(dd));
+    float de = smoothstep(0.035, 0.08, abs(dd)) * ink_amt;
     vec3 qn = q.xyz*2.0-1.0;
-    float ne = smoothstep(0.80, 0.62, dot(n, qn));
+    float ne = smoothstep(0.86, 0.78, dot(n, qn)) * crease_amt;
     if (d > 9e4 && q.a > 9e4) { de = 0.0; ne = 0.0; }
     e = max(e, max(de, ne*step(d, 400.0)));
   }
-  float fade = 1.0 - 0.75*smoothstep(fog_far*0.35, fog_far*1.2, min(d, 1e4));
-  f = vec4(mix(c.rgb, ink, e*fade*ink_amt), 1.0);
+  float fade = 1.0 - 0.6*smoothstep(fog_far*0.35, fog_far*1.2, min(d, 1e4));
+  f = vec4(mix(c.rgb, ink, clamp(e*fade, 0.0, 1.0)), 1.0);
 }
 """
 
@@ -508,6 +550,11 @@ void main(){
 
 # Global grade applied on top of each Light: the reference look is muted and slightly cool,
 # with lifted shadows. Set to (1, 1, (1,1,1), 0) for the old punchy v2 grade.
+# World ink (DETAIL_GAP phase 1): near-black lines, ~2.5 px near to ~1.6 px far (half-width at 1080 wide).
+# WORLD_INK = 0 gives back the v3 ink-free world; characters keep their own outlines either way.
+WORLD_INK = 1.0
+INK_NEAR, INK_FAR = 2.5, 1.6
+INK_COL = (0.03, 0.03, 0.04)
 GRADE_SAT = 0.80
 GRADE_CONTRAST = 0.93
 GRADE_TINT = (0.96, 0.99, 1.04)
@@ -519,7 +566,7 @@ class Light:
                  sky_top=(0.30, 0.58, 0.92), sky_hor=(0.80, 0.90, 0.98), fog=(0.78, 0.88, 0.97), fog_near=25, fog_far=140,
                  clouds=0.55, cloud=(1, 1, 1), cloud_shade=(0.72, 0.78, 0.92), stars=0.0,
                  lift=(0.0, 0.0, 0.02), gain=(1.0, 1.0, 1.0), sat=1.12, contrast=1.06, vignette=0.32,
-                 pl_pos=(0, 0, 0), pl_col=(0, 0, 0), pl_rad=0.0, sprite_tint=0.35, soft=1.0, ink_amt=0.18, ao=1.0, bloom=0.35):
+                 pl_pos=(0, 0, 0), pl_col=(0, 0, 0), pl_rad=0.0, sprite_tint=0.35, soft=1.0, ink_amt=0.8, crease_amt=0.45, ao=1.0, bloom=0.35):
         self.__dict__.update(locals()); del self.__dict__["self"]
         self.sun_dir = tuple(normalize(sun_dir))
 
@@ -620,7 +667,7 @@ void main(){ vec3 s=vec3(0.0); for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++) s +
             else:
                 u.value = v
 
-    def render(self, objs, sprites, cam, light, t, shadow_box=(0, 0, 0, 30), focus=None, dof=1.4, flash=0.0):
+    def render(self, objs, sprites, cam, light, t, shadow_box=(0, 0, 0, 30), focus=None, dof=1.4, flash=0.0, blur_passes=1):
         """objs: list of Obj. sprites: list of dict(sprite, pos, h, w, face(optional)).
         cam: dict(eye, target, fov). shadow_box: (cx, cy, cz, radius)."""
         ctx = self.ctx
@@ -685,13 +732,14 @@ void main(){ vec3 s=vec3(0.0); for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++) s +
         self.fb_ink.use()
         self.t_col.use(0); self.t_nd.use(1)
         self.ink["col_tex"] = 0; self.ink["nd_tex"] = 1
-        self._set(self.ink, px=(1 / self.RW, 1 / self.RH), line_w=1.6 * self.ss, ink=(0.09, 0.07, 0.13), fog_far=L.fog_far, ink_amt=L.ink_amt)
+        self._set(self.ink, px=(1 / self.RW, 1 / self.RH), line_w=(INK_NEAR * self.ss * self.W / 1080, INK_FAR * self.ss * self.W / 1080), ink=INK_COL,
+                  fog_far=L.fog_far, ink_amt=L.ink_amt * WORLD_INK, crease_amt=L.crease_amt * WORLD_INK)
         self.fs["ink"].render()
         # --- blur for DOF (quarter res)
         self.fb_b1.use(); self.t_ink.use(0); self.down["tex"] = 0
         self._set(self.down, px=(4 / self.RW, 4 / self.RH)); self.fs["down"].render()
         bw, bh = self.RW // 4, self.RH // 4
-        for _ in range(1):
+        for _ in range(max(1, int(blur_passes))):
             self.fb_b2.use(); self.t_b1.use(0); self.blur["tex"] = 0; self._set(self.blur, dir=(1.6 / bw, 0)); self.fs["blur"].render()
             self.fb_b1.use(); self.t_b2.use(0); self._set(self.blur, dir=(0, 1.6 / bh)); self.fs["blur"].render()
         # --- final grade
