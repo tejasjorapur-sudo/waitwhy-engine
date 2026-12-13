@@ -9,3 +9,6 @@ render_info.json
 __pycache__/
 *.pyc
 renders/
+
+# daily captioned upload copies, served to Buffer by raw link
+!media/*.mp4
