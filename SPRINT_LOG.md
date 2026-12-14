@@ -120,3 +120,14 @@ Music: each video now gets its own key and tempo (007 C 100 bpm, 008 F 112 bpm, 
 the same tune every day. Fact-check: every fact in 2+ sources. Where sources disagree (Velcro patent year 1954/1955,
 pacemaker first patient's survival 10 or 18 months, whether he quit his job), the script leaves the detail out.
 Posting: none from this session; Buffer stays with the channel side.
+
+## Daily Dec 14 (scheduled): 010
+| # | Story | Length | Payoff on frame 0 | Surprise | Last line (loops to frame 0) | Commit |
+|---|---|---|---|---|---|---|
+| 010 | Christmas lights: candle fires, 1882 Edison partner hand-wires 80 red/white/blue bulbs, the tree spins, a reporter, a toy for the rich, White House 1890s, 1903 pre-wired sets and rentals | 44.6 s | a man beside a turning tree lit with 80 bulbs | a tree catches fire (12 s), then it spins (21 s) | "So, genius, or the world's first show-off?" | a32283c |
+Checks: checks.ts PASS (11 cuts, all measured, clearances inventor/reporter/family/clerk/buyer, 147 words, loop camera ≤ 3 cm).
+Mix -14 LUFS, ceiling -2 dBTP, own bed in D at 104 bpm, 1 s drop before "bucket".
+Reviewer subagent, 1 round, all 6 items fixed plus the optional one: a ceiling lamp poking into the hook and loop, reporter
+merged with the inventor, see-through lab bulb, hook and candle shots too tight, the rich family's tree on the door, bucket cropped.
+Fact-check: every fact in 2+ sources; the White House year (1894 or 1895) is given as "the 1890s".
+Posting: none from this session.
