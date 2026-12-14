@@ -101,3 +101,22 @@ half) is never seen by most people; the caption question gets no comments becaus
    Note: this is a question about the story, not a "like/subscribe" call to action, so it stays within the kit's no-CTA rule.
 5. Checker windows change with it: script 135-160 words, duration 40-45 s (checks.ts per short).
 Metric to watch on 007+: average watch as a % of length (now ~35 %), and comments per 1,000 views (now 0).
+
+## Overnight Dec 14: 007, 008, 009 in the 007+ format (Kokoro am_fenrir at 1.25, own music bed per video)
+| # | Story | Length | Payoff on frame 0 | Surprise | Last line (loops to frame 0) | Commit |
+|---|---|---|---|---|---|---|
+| 007 | Silly Putty: wartime rubber goo, $147 loan, eggs, a quarter million in 3 days | 44.1 s | egg avalanche, goo egg held up | "Hit it hard, it shatters" (16 s) | "So, failed rubber, or the best accident of the war?" | a7d6362 |
+| 008 | Velcro: burrs on the dog, microscope, Lyon weavers laugh, nylon under infrared, ten years, Apollo | 42.7 s | dog covered in burrs, burr held up; a shoe strap rips open at 2.3 s | the microscope (12.5 s) | "So, genius, or a man who really hated burrs?" | 6151dc4 |
+| 009 | Pacemaker: wrong resistor 1956, the box pulses, wall-plug pacemakers, $2,000 and a barn, 50 by hand, 1960 | 43.5 s | a crowd with a red light ticking in every chest | "Blip. Pause. Blip. Pause." (13-15 s) | "So, lucky fumble, or genius in disguise?" | (below) |
+Checks: every video passes checks.ts (camera 11-12 cuts, all declared cuts measured, contacts, clearances, 135-160 words,
+40-45 s, last line a question, loop camera ≤ 3 cm). Mixes: -14.0 LUFS integrated, true peak ≤ -2 dBTP, music ~20 LU under.
+Reviewer subagent, one round each with all items fixed:
+- 007: hook frame and held egg too small, goo visible before mixing, magazine hidden, macro empty, orders man tiny.
+- 008: strap close-up unreadable, burr hidden on frame 0, microscope blocking the nylon proof, Apollo gear not visibly
+  stuck, the fray too small, the buyer in front of the weavers' sign.
+- 009: dull crowd lights and pale pacemaker on frame 0, plug shot unreadable, patient faceless, the board of ten hidden,
+  the box over his mouth, the jar too small, the trash bin blocking the aside.
+Music: each video now gets its own key and tempo (007 C 100 bpm, 008 F 112 bpm, 009 A 96 bpm), so the bed is not
+the same tune every day. Fact-check: every fact in 2+ sources. Where sources disagree (Velcro patent year 1954/1955,
+pacemaker first patient's survival 10 or 18 months, whether he quit his job), the script leaves the detail out.
+Posting: none from this session; Buffer stays with the channel side.
