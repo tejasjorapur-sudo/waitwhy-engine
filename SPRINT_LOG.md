@@ -131,3 +131,21 @@ Reviewer subagent, 1 round, all 6 items fixed plus the optional one: a ceiling l
 merged with the inventor, see-through lab bulb, hook and candle shots too tight, the rich family's tree on the door, bucket cropped.
 Fact-check: every fact in 2+ sources; the White House year (1894 or 1895) is given as "the 1890s".
 Posting: none from this session.
+
+## Daily Dec 15 (scheduled): 011, first video with the Dec 15 research changes
+| # | Story | Length | Payoff on frame 0 | Second hook | Last line (loops to frame 0) | Commit |
+|---|---|---|---|---|---|---|
+| 011 | Super Soaker: 1982 water heat pump on the bathroom sink blasts across the room, NASA rocket scientist on the Jupiter mission by day, pipe-and-soda-bottle guns at night, toy companies pass for years, Power Drencher renamed Super Soaker, over $1 billion | 43.9 s | a water jet across the bathroom + headline "A rocket scientist's bathroom leak" (0-2.4 s) | "But that's not the weird part" at 15.0 s | "So, rocket science, or lucky leak?" (on screen as one card) | ee5c9bd |
+What changed (FORMULA.md "Build changes for 011 onward"): first shot 2.4 s (was ~6 s); 3 cuts + push-ins in the first 10 s;
+static headline 0-2.4 s at 23 % height with a yellow keyword; second hook at 15 s; every shot has a character or a hand
+acting (the 1 s valve insert is his hand on the valve); captions 92-100 px, white with a 16 px black stroke, keyword yellow,
+at 66 % height; the last question as one on-screen card.
+Not done: 160-175 words. The voice script refuses Kokoro speed above 1.3 ("slurs"), so 160+ words run past 45 s; 011 has 153.
+Checks: checks.ts PASS (12 cuts, all measured; first shot 2.40 s; clearances pump/sink/bench/desk/pool; 153 words; loop ≤ 3 cm).
+Mix -14 LUFS, ceiling -2 dBTP, own bed in G at 116 bpm, 1 s drop before the second hook.
+Reviewer subagent: 1 round, "fix first", 6 items + 1 minor, all fixed: headline over his face, the valve insert with no hand,
+the lab shot cutting him in half, an invisible soda bottle, the inventor out of the office frame and a tiny box, the dribble
+beat with no visible dribble; the yard kid cropped.
+Fact-check: every fact in 2+ sources. Left out: launch year (1989/1990), first-year sales, the $73M Hasbro award (Nerf, not Super Soaker).
+What to fix next: words (find a voice setting that fits 160+ words in 45 s, or accept ~150); test a 2-word headline.
+Posting: none from this session.
