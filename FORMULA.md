@@ -100,3 +100,20 @@ Plain spoken English, contractions, sentences around 13 words. Every fact checke
 - https://virvid.ai/blog/viral-shorts-structures-faceless-2026
 - https://danielrusnok.substack.com/p/how-a-faceless-channel-engineered
 - https://buffer.com/resources/best-time-to-post-on-youtube/
+
+## Build changes for 011 onward (Dec 15, research thread; evidence: research/virality-night-2026-12-14.md on the project side)
+Why: viewers leave at 20-29 s on every platform; Slinky (moving object on frame 1) 1,212 views vs super glue (still
+character) 4; kit videos 004-006 held the first shot 7.8-8.8 s; 0 comments or shares on 13 posts.
+1. Frame 1 moving. First shot at most 2.5 s, 4+ visual changes in the first 10 s (cut, whip, push-in, insert).
+   Push-ins and inserts under 1 s do not count toward the 12-cut cap.
+2. Frame 0 = the payoff image, big, plus a static 3-6 word headline from 0 to 2.5 s at y 22-35 %. Cover frame there.
+3. A second hook at 15-18 s: "But that's not the weird part" + the biggest escalation. Every shot has a character or a
+   hand acting (inserts under 1 s excepted). Close or medium framing.
+4. Captions: 1-3 big words, ~100 px at 1080 wide, white with a thick black stroke, the keyword in yellow, y 62-70 %,
+   never over a face.
+5. 40-45 s at 160-175 words, one question, the last line loops into the first, the last frame matches shot 0.
+6. End on a spoken and on-screen either/or ("Genius or lucky?"), the same text as the caption.
+7. Buffer gets the 1080 masters only.
+Topic order (facts checked in the evidence file): Super Soaker, WD-40, why bubble gum is pink, Teflon (say "opened",
+not "sawed"), saccharin (say "chemical on his hands", not "didn't wash"), Kleenex (skip the 60 % survey myth).
+Velcro is done (008).
