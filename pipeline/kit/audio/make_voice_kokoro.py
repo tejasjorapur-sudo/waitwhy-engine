@@ -53,6 +53,7 @@ def spoken(text):
     text = re.sub(r"\b(1[0-9]|20)(\d)0s\b", lambda m: year(int(m.group(1) + m.group(2) + "0"))[:-1] + ("ies" if year(int(m.group(1) + m.group(2) + "0")).endswith("y") else "s") if True else "", text)
     text = re.sub(r"\b(1[0-9]\d\d|20\d\d)\b", lambda m: year(int(m.group(1))), text)
     text = re.sub(r"(\d+(?:\.\d+)?)\s?%", r"\1 percent", text)
+    text = re.sub(r"\bWD-40\b", "W D forty", text)
     return text
 
 

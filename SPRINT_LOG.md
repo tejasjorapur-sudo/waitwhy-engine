@@ -149,3 +149,19 @@ beat with no visible dribble; the yard kid cropped.
 Fact-check: every fact in 2+ sources. Left out: launch year (1989/1990), first-year sales, the $73M Hasbro award (Nerf, not Super Soaker).
 What to fix next: words (find a voice setting that fits 160+ words in 45 s, or accept ~150); test a 2-word headline.
 Posting: none from this session.
+
+## Daily Dec 16 (scheduled): 012
+| # | Story | Length | Payoff on frame 0 | Second hook | Last line (loops to frame 0) | Commit |
+|---|---|---|---|---|---|---|
+| 012 | WD-40: 1953, a three-person San Diego company wants to stop rockets rusting; tries 1-39 fail, the 40th formula works and names it (Water Displacement, 40th formula); Convair sprays the Atlas missile skin; workers sneak cans home; spray cans in stores; never patented, the handwritten recipe sits in a San Diego bank vault and moved under armed guard | 44.5 s | a rusty gear sprayed clean + headline "IT TOOK 40 TRIES" (0-2.4 s) | "But that's not the weird part" at 17.2 s | "So, genius chemist, or very stubborn one?" (on screen as one card) | ff331a9 |
+What changed: same Dec 15 build rules as 011. New in the kit: make_voice_kokoro.py speaks "WD-40" as "W D forty" (timing and
+pronunciation were off). 152 words, again capped by the 1.3 speed limit.
+Checks: checks.ts PASS (12 cuts, all measured; first shot 2.40 s; roll ≤ 1.33°/f; clearances bench/missile stand/counter/pedestal; loop ≤ 3 cm).
+Mix -14 LUFS, ceiling -2 dBTP, own bed in E at 108 bpm, 1 s drop before the second hook.
+Reviewer subagent: 1 round, "fix first", 6 items, all fixed: the forty shot cutting the board and the chemist, a tiny flask 40,
+the sneaked cans out of frame and EXIT cropped, vault guards sliced and a tiny notebook, the fails framing, a caption on a
+partner's chin. A fix moved the fails camera so the fails→forty cut stopped measuring as a cut; the whip now starts from the right.
+Fact-check: every fact in 2+ sources. Left out: the inventor's name (sources disagree; the hook's "he" is an unnamed cartoon
+chemist), the aerosol launch year, the 1969/1970 renaming year.
+What to fix next: the whip's first 9 frames show only a shelf; try a whip that lands on a hand.
+Posting: none from this session.
