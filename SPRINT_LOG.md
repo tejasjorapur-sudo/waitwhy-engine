@@ -165,3 +165,18 @@ Fact-check: every fact in 2+ sources. Left out: the inventor's name (sources dis
 chemist), the aerosol launch year, the 1969/1970 renaming year.
 What to fix next: the whip's first 9 frames show only a shelf; try a whip that lands on a hand.
 Posting: none from this session.
+
+## Daily Dec 17 (scheduled): 013
+| # | Story | Length | Payoff on frame 0 | Second hook | Last line (loops to frame 0) | Commit |
+|---|---|---|---|---|---|---|
+| 013 | Bubble gum: 1928, Walter Diemer, 23, an accountant at a Philadelphia gum company; the company's 1906 try stuck to everything; he mixes batches after work, one stretches; pink was the only food coloring on hand; 100 pieces at a penny sell out the same day; Dubble Bubble passes $1.5 million in year one; no royalties | 43.9 s | a pink bubble + headline "WHY GUM IS PINK" (0-2.4 s) | "But that's not the weird part" at 16.7 s | "So, happy accident, or pink genius?" (one card, at 75 % height to clear the bubble) | ab81ade |
+What changed: voice back at the trigger's speed 1.2 (145 words fit in 44.2 s, so no speed cap this time). Last caption card moved to
+75 % height. Kids at 0.75 scale. Music drop right before the payoff (the bubble), not before the second hook.
+Checks: checks.ts PASS (12 cuts, all measured; first shot 2.40 s; roll ≤ 2°/f; clearances table/desk/vat/counter; 145 words; loop ≤ 3 cm).
+Mix -14 LUFS, peak -3 dBTP, own bed in D at 112 bpm, 20.4 LU under the voice.
+Reviewer subagent: 1 round, "fix first", 8 items, all fixed: the no-royalties shot (boss cropped, Walter tiny), the bubble hiding his
+face, no visible pour, a wide office shot, Walter cut in the store and no empty jar, the rack insert, wide kids shot, the last caption on the bubble.
+Fact-check: every fact in 2+ sources. Script fixes from the check: "His company already tried" (Frank Fleer died in 1921), "most" not "almost all".
+Left out: the test date (August or December 1928), salesmen taught to blow bubbles (one source only).
+What to fix next: the royalty shrug reads small; the pot's pink surface is hard to see from the dye camera.
+Posting: none from this session.
