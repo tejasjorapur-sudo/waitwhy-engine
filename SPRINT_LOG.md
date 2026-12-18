@@ -180,3 +180,18 @@ Fact-check: every fact in 2+ sources. Script fixes from the check: "His company 
 Left out: the test date (August or December 1928), salesmen taught to blow bubbles (one source only).
 What to fix next: the royalty shrug reads small; the pot's pink surface is hard to see from the dye camera.
 Posting: none from this session.
+
+## Daily Dec 18 (scheduled): 014
+| # | Story | Length | Payoff on frame 0 | Second hook | Last line (loops to frame 0) | Commit |
+|---|---|---|---|---|---|---|
+| 014 | Teflon: 1938, Roy Plunkett tests a refrigerator gas at DuPont; a tank releases nothing but is too heavy to be empty; opened, a slippery white powder; nothing sticks, acid can't eat it; Manhattan Project seals; a French engineer's fishing gear, his wife Colette's idea for pans; Tefal = Teflon + aluminum | 43.8 s | powder pouring from the open tank + headline "THE TANK WASN'T EMPTY" (0-2.4 s) | "But that's not the weird part" at 16.8 s | "So, lucky accident, or slippery genius?" (one card at 75 % height) | c770d6d |
+What changed: research topic order (Teflon, "opened" not "sawed"). Voice at speed 1.2; the first draft ran 45.0 s so one line was cut
+to 149 words / 43.8 s. Music drop before the payoff reveal (the powder), at 13.6-14.75 s.
+Checks: checks.ts PASS (12 cuts, all measured; first shot 2.40 s; clearances bench/stove/counter; 149 words; 1 character line; loop ≤ 3 cm).
+Mix -14 LUFS, peak -3 dBTP, own bed in G at 104 bpm, 20.3 LU under the voice.
+Reviewer subagent: 1 round, "fix first", 8 items, all fixed: kitchen two-shot too wide and the egg tiny (pan 1.6x, camera at chest
+height), the tank close cropping Roy, no visible seal at the plant (bigger white gasket in his hands), buyers not grabbing,
+the egg insert with no face, Roy cut in the tank shot, a wide 1938 shot, a thin fishing line.
+Fact-check: every fact in 2+ sources. Left out: his age, the Tefal year (1954-1956 varies).
+What to fix next: the shop buyers' pans read small; the fishing shot does not show the coating.
+Posting: none from this session.
