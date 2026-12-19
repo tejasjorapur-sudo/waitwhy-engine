@@ -195,3 +195,19 @@ the egg insert with no face, Roy cut in the tank shot, a wide 1938 shot, a thin 
 Fact-check: every fact in 2+ sources. Left out: his age, the Tefal year (1954-1956 varies).
 What to fix next: the shop buyers' pans read small; the fishing shot does not show the coating.
 Posting: none from this session.
+
+## Daily Dec 19 (scheduled): 015
+| # | Story | Length | Payoff on frame 0 | Second hook | Last line (loops to frame 0) | Commit |
+|---|---|---|---|---|---|---|
+| 015 | Saccharin: 1879, Constantin Fahlberg works on coal tar in Ira Remsen's lab at Johns Hopkins; his dinner rolls taste sweet from a chemical on his hands; he tastes everything on his bench; one compound is hundreds of times sweeter than sugar; he patents it without Remsen ("Fahlberg is a scoundrel!"), builds a factory, gets rich; WWI sugar shortages; Theodore Roosevelt uses it | 43.4 s | he bites a roll, sparkles on his hands + headline "HIS HANDS WERE SWEET" (0-2.4 s) | 16.2 s "But that's not the weird part" | "So, genius chemist, or lucky taster?" | 34f4540 |
+
+What changed: research topic order (saccharin, "chemical on his hands" not "didn't wash"). Voice at speed 1.2; the first draft ran 45.7 s
+with the second hook at 19 s, so lines 2 and 4 were cut to 136 words / 43.8 s, second hook at 16.2 s. Music drop before the payoff
+("hundreds of times sweeter"), at 21.2-22.3 s. Hook regex in checks.ts now accepts "bit".
+Checks: checks.ts PASS (12 cuts, all measured; first shot 2.40 s; clearances table/bench/tub/counter/desk; 136 words; 1 character line; loop ≤ 3 cm).
+Mix -14 LUFS, ceiling -2 dBTP, own bed in A at 100 bpm, about 20 LU under the voice.
+Reviewer subagent: 1 round, 8 items, all fixed: patent paper low and cut by the caption, Remsen cut at the edge, no tablet into the cup,
+hands insert too tight, the beaker not in his hand, Fahlberg cut in the bath shot, shop buyers blocking the clerk, tar shot cropped.
+Fact-check: every fact in 2+ sources. Left out: the 1878/1879 dispute, the cigarette version, patent years.
+What to fix next: the tar pot reads as a dark blob; the hands insert is mostly wall.
+Posting: none from this session.
