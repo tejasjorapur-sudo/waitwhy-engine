@@ -211,3 +211,19 @@ hands insert too tight, the beaker not in his hand, Fahlberg cut in the bath sho
 Fact-check: every fact in 2+ sources. Left out: the 1878/1879 dispute, the cigarette version, patent years.
 What to fix next: the tar pot reads as a dark blob; the hands insert is mostly wall.
 Posting: none from this session.
+
+## Daily Dec 20 (scheduled): 016
+| # | Story | Length | Payoff on frame 0 | Second hook | Last line (loops to frame 0) | Commit |
+|---|---|---|---|---|---|---|
+| 016 | Kleenex: WWI cotton shortage, Kimberly-Clark's crepe paper Cellucotton for bandages and gas mask filters; postwar surplus; 1924 sold as a cold cream remover; customers blow their noses in it; "the handkerchief you throw away", "Don't carry a cold in your pocket"; the pop-up box; a generic word | 43.2 s | she wipes her cheek with a tissue, a gas mask on the wall + headline "MADE FOR GAS MASKS" (0-2.4 s) | 16.7 s "But that's not the weird part" | "So, makeup towel, or nose rag?" | 58a98eb |
+
+What changed: research topic order (Kleenex, the 60 % survey myth left out). Voice at speed 1.2, first take 144 words / 43.6 s.
+Music drop before the reveal ("what they really do with it"), at 22.1-23.3 s. New fix in world.ts: lookAt targets are converted
+from place-local to world (the gas mask and tissue were facing the wrong way). Hands that touch the face need front ≥ 0.85 D (the head is big).
+Checks: checks.ts PASS (11 cuts, all measured; first shot 2.40 s; clearances vanity/roller/bales/desk/bin; 144 words; 1 character line; loop ≤ 3 cm).
+Mix -14 LUFS, ceiling -2 dBTP, own bed in D at 96 bpm, about 20 LU under the voice.
+Reviewer subagent: 1 round, 8 items, 7 fixed (whip framing, crowd width, street bin framing, mill framing, pop-up pull, insert,
+caption on a face by lowering the camera); the last card wrap left as is.
+Fact-check: every fact in 2+ sources. Left out: the survey myth, the pop-up box year, the nurse story.
+What to fix next: the cold cream blobs never read on her face; the crowd shot is small.
+Posting: none from this session.
