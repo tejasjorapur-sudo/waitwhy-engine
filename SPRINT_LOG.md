@@ -227,3 +227,19 @@ caption on a face by lowering the camera); the last card wrap left as is.
 Fact-check: every fact in 2+ sources. Left out: the survey myth, the pop-up box year, the nurse story.
 What to fix next: the cold cream blobs never read on her face; the crowd shot is small.
 Posting: none from this session.
+
+## Daily Dec 21 (scheduled): 017
+| # | Story | Length | Payoff on frame 0 | Second hook | Last line (loops to frame 0) | Commit |
+|---|---|---|---|---|---|---|
+| 017 | Popsicle: 1905, 11-year-old Frank Epperson leaves a soda with its stirring stick outside on a freezing night; 17 years later a fireman's ball (1922), Neptune Beach amusement park (1923), the "Epsicle" patent (1924), his kids call it "Pop's 'sicle", he sells the rights (1925) | 41.9 s | the boy holds up the frozen soda on its stick + headline "FROZEN BY ACCIDENT" (0-2.4 s) | 15.9 s "But that's not the weird part" | "So, genius kid, or forgetful kid?" | 6c209ee |
+
+What changed: the research topic list is used up, so this topic is new (not in STORIES.md). Voice at speed 1.2, first take 136 words / 42.3 s.
+Music drop before the 1922 reveal, at 18.4-19.5 s. New: the kids use the kit's actor scale (0.72) with joints(..., sc) for props;
+the porch light dims and goes blue at "That night" (per-frame light override in world.ts).
+Checks: checks.ts PASS (12 cuts, all measured; first shot 2.40 s; clearances rail/table/stall/desk; 136 words; 1 character line; loop ≤ 3 cm).
+Mix -14 LUFS, ceiling -2 dBTP, own bed in F at 108 bpm, about 20 LU under the voice.
+Reviewer subagent: 1 round, 8 items, all fixed: patent paper behind his head, the freeze not reading, no handshake, the stirring
+stick floating, firemen not grabbing, kids adult-sized, a lamp on the porch, a floating pop.
+Fact-check: every fact in 2+ sources. Left out: the city (Oakland vs San Francisco), Joe Lowe's name, the sale reason.
+What to fix next: night on the porch is subtle; "by the sea" is Neptune Beach on San Francisco Bay.
+Posting: none from this session.
