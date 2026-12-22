@@ -243,3 +243,21 @@ stick floating, firemen not grabbing, kids adult-sized, a lamp on the porch, a f
 Fact-check: every fact in 2+ sources. Left out: the city (Oakland vs San Francisco), Joe Lowe's name, the sale reason.
 What to fix next: night on the porch is subtle; "by the sea" is Neptune Beach on San Francisco Bay.
 Posting: none from this session.
+
+## Daily Dec 22 (scheduled): 018
+| # | Story | Length | Payoff on frame 0 | Second hook | Last line (loops to frame 0) | Commit |
+|---|---|---|---|---|---|---|
+| 018 | Safety pin: 1849 New York, Walter Hunt owes a draftsman $15, twists a piece of wire for about three hours into a pin with a coil spring and a clasp; patent 6,281 (April 10, 1849), sold for $400, pays the $15 and keeps $385, the pin makes others a fortune; years earlier he built one of the first sewing machines and never patented it, another man (Howe, 1846) did and got rich | 42.2 s | Walter holds up the new pin under an "I OWE $15" note + headline "MADE TO PAY A DEBT" (0-2.1 s) | 17.6 s "But that's not the weird part" | "So, genius, or the worst businessman ever?" | 7e585a7 |
+
+What changed: a new topic (not in STORIES.md). Voice at speed 1.2: the first take was 134 words, so 3 words were added (137 words / 42.5 s).
+Music drop right before "The safety pin", at 15.9-16.5 s. New: a safety pin prop (coil tube + legs + hood, the pointed leg snaps
+shut on "safety"), an old sewing machine prop (bobbing needle, turning wheel), a coin vault, money bags.
+Checks: checks.ts PASS (11 cuts, all measured; first shot 2.07 s; clearances bench/desk/pile/counter/wall; 137 words; 2 character lines; loop ≤ 3 cm).
+Mix -14 LUFS, ceiling -2 dBTP, own bed in G at 104 bpm, about 20 LU under the voice.
+Before review: 3 camera fixes so every declared cut is measured (the insert and door shots), and the insert aimed at the real pin hand.
+Reviewer subagent: 1 round, 8 items, 7 fixed: the pin too small in the hook and loop, the hero pin under the caption, the twist wire
+too thin and the head cut off, the insert fist, the heads cut off in the sale, the NEW YORK sign cut off, the vault framing and pin rain.
+Not done: item 8 (optional: a bill flicked away on "Pays the fifteen").
+Fact-check: every fact in 2+ sources. Left out: the buyer's name (W.R. Grace vs George Arrowsmith), Howe's name, the reason he skipped the sewing machine patent.
+What to fix next: "Pays the fifteen" has no picture of its own; the twist smoke is light.
+Posting: none from this session.
